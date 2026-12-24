@@ -1,0 +1,72 @@
+{
+  "a7-6b57ccb4882c.mp4": {
+    "url": "https://archive.org/download/MIT6.02F12/MIT6_02F12_lec17_300k.mp4",
+    "sourceSha256": "d180c07821ac87fc371d1d16466e82c00ea1acdf64217fd962b3879fa69e74b2",
+    "sha256": "6b57ccb4882c0f8425e9ba1949504a62dada70febb2bf617b6f626fe74dd8b22"
+  },
+  "a5-d323be01b29d.mp4": {
+    "url": "https://archive.org/download/MIT6.02F12/MIT6_02F12_lec18_300k.mp4",
+    "sourceSha256": "bc7f3cd893704e3cdf0ef309ee982df458e6ea92cdfe1ed390f7652e6c7cfdfd",
+    "sha256": "d323be01b29d32306a409463a29a3b143c244c318642f196f035a1b8795c13e2"
+  },
+  "a1-fa985e2eec64.mp4": {
+    "url": "https://archive.org/download/MIT6.02F12/MIT6_02F12_lec21_300k.mp4",
+    "sourceSha256": "f55919759caea2da0d6a695757fb5e9ec94cf4fc291404f245750cef459ba6dc",
+    "sha256": "fa985e2eec6437c36539f07bf9e7e257101c2fd1f2a5c4519733edaf6153ee1f"
+  },
+  "a2-ac04706a1cf2.mp4": {
+    "url": "https://archive.org/download/MITRES.6-012S18/MITRES6_012S18_L08-04_300k.mp4",
+    "sourceSha256": "5db9ed6b9e7200b2601003ec734508a7f631d7ee81ae09a5d9fd5742e58ae124",
+    "sha256": "ac04706a1cf262cb1e43a60e9e0d3542ac5aaf902f12d8cbb4a55c2b25381455"
+  },
+  "a6-6d2bc7b9fe61.mp4": {
+    "url": "https://archive.org/download/MITRES.6-012S18/MITRES6_012S18_L09-07_300k.mp4",
+    "sourceSha256": "8f5959b9894d3f70daf249034704a503cdfbcb9a19b2abc22e83bef32a2786cb",
+    "sha256": "6d2bc7b9fe618af5c04421571467bbafa7783c7fc9833c692cf436519828de10"
+  },
+  "a8-8d17038b7777.mp4": {
+    "url": "https://archive.org/download/MITRES.6-012S18/MITRES6_012S18_L20-07_300k.mp4",
+    "sourceSha256": "4fb7bca6a0775d812bd2e09b2c2f499cfb09a1fc61773440a379ae0258862f6a",
+    "sha256": "8d17038b77776422e96f9c24e49e4cde9cfd7502e141c2f6c17b9728347cde6f"
+  },
+  "a9-f55f904a8110.mp4": {
+    "url": "https://archive.org/download/MIT6.004S17/MIT6_004S17_16-02-05_300k.mp4",
+    "sourceSha256": "9486ae92adf8d892edbe32e89fa91f1e70f5fc9de135c16e6a5e6a75552b637b",
+    "sha256": "f55f904a811001557cf69841fcb6b4688d948a030864a174b364239fd06ae090"
+  },
+  "a10-244a62a65e65.mp4": {
+    "url": "https://archive.org/download/MIT6.004S17/MIT6_004S17_16-02-02_300k.mp4",
+    "sourceSha256": "d6559e530ac913e90d5160091d9508b18b8712d87562807cdbe7da28c3e73e4c",
+    "sha256": "244a62a65e65b6b5f9c54fd903f780a51692856b3b51fe63b12fe5b1415c8387"
+  },
+  "a4-02418e72df9b.mp4": {
+    "url": "https://archive.org/download/MIT18.065S18/MIT18_065S18_Lecture22_300k.mp4",
+    "sourceSha256": "ee31be517a2cb82f4ced512d35bf4451e0f8b7d3df58ab46b48000a2e0c31654",
+    "sha256": "02418e72df9b5a8df608b50fc15a8704d3fb0ad9382233c510d5aee1c91dba38"
+  },
+  "a11-6b1b42ab5500.mp4": {
+    "url": "https://archive.org/download/MIT6.0002F16/MIT6_0002F16_lec10_300k.mp4",
+    "sourceSha256": "01da71bea13c2129708f6a39d83a5bb97268df9444fc3b3d53b9579ba702e6a4",
+    "sha256": "6b1b42ab5500fee479d3cfb20dc62abe9cd58d14bd4cb14cb59b67f7899eaa12"
+  },
+  "a12-b4107144f904.mp4": {
+    "url": "https://archive.org/download/MIT6.034F10/MIT6_034F10_rec05_300k.mp4",
+    "sourceSha256": "92f2674ae3df53e75c7f073a9a0bf31984c86640398f7d26a22578e6b3b05a30",
+    "sha256": "b4107144f904932e42c357e15727af8a5b8ae77baccb72e40e68a5c9d621aac3"
+  },
+  "a16-4e027e2b9f71.mp4": {
+    "url": "https://archive.org/download/MITRES.6-010S13/MITRES6-010S13_lec03_300k.mp4",
+    "sourceSha256": "0790bbb937193412bb5aa2f2754ebba2bade52cdf9523051ee8b0ce24effd3d5",
+    "sha256": "4e027e2b9f71c958e6f23485601d2cf37ba81f55bfa37e3e22aedd2e61688444"
+  },
+  "a17-7024ab40d0d9.mp4": {
+    "url": "https://archive.org/download/MITRES.6-010S13/MITRES6-010S13_lec04_300k.mp4",
+    "sourceSha256": "3bd45bee7dc74c0ac2eed053c88bb982523c1170e53c938077d33320bb443b69",
+    "sha256": "7024ab40d0d9de27c59650485855dac1d0376e43668cd5d7b1846327a8b7120e"
+  },
+  "a18-1cd161d688df.mp4": {
+    "url": "https://archive.org/download/MITRES.6-010S13/MITRES6-010S13_lec08_300k.mp4",
+    "sourceSha256": "79b3bc1ab1b4ab90bcdbac3c930e75f8da67b52fa4e5c7c6ff98e21896dfe2fb",
+    "sha256": "1cd161d688dfe2fcb5ceefebd6f92e8155fcf785c91c0983a88d7b55fdb7714b"
+  }
+}

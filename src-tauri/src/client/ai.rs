@@ -83,41 +83,93 @@ impl Client {
     }
 
     pub fn compress_subtitle(&self, subtitle: &[CanvasVideoSubTitle]) -> Result<String> {
-        let mut result = String::new();
+        fn append_cue(text: &mut String, cue: &str) {
+            let cue = cue.trim();
+            if cue.is_empty() {
+                return;
+            }
+            if let (Some(previous), Some(next)) = (text.chars().last(), cue.chars().next()) {
+                let needs_space = (previous.is_ascii_alphanumeric() && next.is_ascii_alphanumeric())
+                    || (matches!(previous, ',' | ';' | ':' | ')' | ']') && next.is_ascii_alphanumeric());
+                if needs_space && !previous.is_whitespace() {
+                    text.push(' ');
+                }
+            }
+            text.push_str(cue);
+        }
 
-        let mut current_sentence = String::new();
-        let mut sentence_start_time: Option<u64> = None;
+        fn is_closing(ch: char) -> bool {
+            matches!(ch, '"' | '\'' | '”' | '’' | ')' | '）' | ']' | '】' | '}' | '》')
+        }
 
+        fn is_sentence_end(chars: &[(usize, char)], index: usize) -> bool {
+            match chars[index].1 {
+                '。' | '！' | '？' | '!' | '?' | '…' => true,
+                '.' => {
+                    let previous = index.checked_sub(1).map(|i| chars[i].1);
+                    let next = chars.get(index + 1).map(|(_, ch)| *ch);
+                    if next == Some('.') {
+                        return false;
+                    }
+                    !(previous.is_some_and(|ch| ch.is_ascii_digit())
+                        && next.is_some_and(|ch| ch.is_ascii_digit()))
+                }
+                _ => false,
+            }
+        }
+
+        let mut combined = String::new();
+        let mut spans: Vec<(usize, usize, u64)> = Vec::new();
         for item in subtitle {
-            if sentence_start_time.is_none() {
-                sentence_start_time = Some(item.bg);
-            }
-
-            current_sentence.push_str(item.res.trim());
-
-            if current_sentence.ends_with('.') || current_sentence.ends_with('。') {
-                let start_time = format_time(sentence_start_time.unwrap());
-
-                result.push_str(&format!(
-                    "[{}] {} ",
-                    start_time,
-                    current_sentence.trim()
-                ));
-
-                current_sentence.clear();
-                sentence_start_time = None;
+            let start = combined.len();
+            append_cue(&mut combined, &item.res);
+            if combined.len() > start {
+                spans.push((start, combined.len(), item.bg));
             }
         }
-
-        if !current_sentence.is_empty() {
-            let start_time = format_time(sentence_start_time.unwrap());
-            result.push_str(&format!(
-                "[{}] {}",
-                start_time,
-                current_sentence.trim()
-            ));
+        if combined.is_empty() {
+            return Ok(String::new());
         }
 
+        let chars: Vec<(usize, char)> = combined.char_indices().collect();
+        let mut result = String::new();
+        let mut sentence_start = 0usize;
+        let mut index = 0usize;
+        let mut emit_sentence = |start: usize, end: usize| {
+            let sentence = combined[start..end].trim();
+            if sentence.is_empty() {
+                return;
+            }
+            let time = spans
+                .iter()
+                .find(|(span_start, span_end, _)| *span_end > start && *span_start < end)
+                .map(|(_, _, bg)| *bg)
+                .unwrap_or_else(|| spans.last().map(|(_, _, bg)| *bg).unwrap_or(0));
+            result.push_str(&format!("[{}] {} ", format_time(time), sentence));
+        };
+
+        while index < chars.len() {
+            if !is_sentence_end(&chars, index) {
+                index += 1;
+                continue;
+            }
+            let mut end_index = index + 1;
+            while end_index < chars.len()
+                && (is_sentence_end(&chars, end_index) || matches!(chars[end_index].1, '.' | '…'))
+            {
+                end_index += 1;
+            }
+            while end_index < chars.len() && is_closing(chars[end_index].1) {
+                end_index += 1;
+            }
+            let end = if end_index < chars.len() { chars[end_index].0 } else { combined.len() };
+            emit_sentence(sentence_start, end);
+            sentence_start = end;
+            index = end_index;
+        }
+        if sentence_start < combined.len() {
+            emit_sentence(sentence_start, combined.len());
+        }
         Ok(result.trim().to_string())
     }
 
@@ -154,8 +206,11 @@ impl Client {
         canvas_course_id: i64,
         messages: &[LLMChatMessage],
     ) -> Result<String> {
-        let subtitle = &self.get_subtitle(canvas_course_id).await?.before_assembly_list;
-        let compressed_subtitle = self.compress_subtitle(subtitle)?;
+        let subtitle = crate::client::video::select_subtitles(
+            self.get_subtitle(canvas_course_id).await?,
+            true,
+        );
+        let compressed_subtitle = self.compress_subtitle(&subtitle)?;
         let prompt = self.build_subtitle_chat_prompt(&compressed_subtitle, messages);
         tracing::info!("Subtitle Chat Prompt built for course id: {}", canvas_course_id);
         self.llm_cli.chat(prompt).await
@@ -167,8 +222,11 @@ impl Client {
         messages: &[LLMChatMessage],
         on_chunk: &mut (dyn FnMut(String) + Send),
     ) -> Result<String> {
-        let subtitle = &self.get_subtitle(canvas_course_id).await?.before_assembly_list;
-        let compressed_subtitle = self.compress_subtitle(subtitle)?;
+        let subtitle = crate::client::video::select_subtitles(
+            self.get_subtitle(canvas_course_id).await?,
+            true,
+        );
+        let compressed_subtitle = self.compress_subtitle(&subtitle)?;
         let prompt = self.build_subtitle_chat_prompt(&compressed_subtitle, messages);
         tracing::info!(
             "Subtitle Stream Chat Prompt built for course id: {}",
@@ -183,5 +241,51 @@ impl Client {
             content: Self::default_subtitle_summary_request(),
         }];
         self.chat_with_subtitle(canvas_course_id, &messages).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Client;
+    use crate::model::CanvasVideoSubTitle;
+
+    fn cue(bg: u64, text: &str) -> CanvasVideoSubTitle {
+        CanvasVideoSubTitle {
+            bg,
+            ed: bg + 900,
+            res: text.into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn subtitle_joining_preserves_english_spaces_and_sentence_boundaries() {
+        let client = Client::new("https://example.test", "key", "https://llm.test", "model", None);
+        let lines = vec![
+            cue(0, "Hello"),
+            cue(1_000, "world."),
+            cue(2_000, "How"),
+            cue(3_000, "are you?"),
+            cue(4_000, "We use 3."),
+            cue(5_000, "14159 here."),
+        ];
+        let text = client.compress_subtitle(&lines).unwrap();
+        assert!(text.contains("[00:00:00,000] Hello world."));
+        assert!(text.contains("[00:00:02,000] How are you?"));
+        assert!(text.contains("We use 3.14159 here."));
+        assert!(!text.contains("Helloworld"));
+    }
+
+    #[test]
+    fn subtitle_sentences_keep_chinese_closing_quotes_and_question_marks() {
+        let client = Client::new("https://example.test", "key", "https://llm.test", "model", None);
+        let lines = vec![
+            cue(1_000, "老师说"),
+            cue(2_000, "“……。"),
+            cue(3_000, "下一句？"),
+        ];
+        let text = client.compress_subtitle(&lines).unwrap();
+        assert!(text.contains("[00:00:01,000] 老师说“……。"));
+        assert!(text.contains("[00:00:03,000] 下一句？"));
     }
 }

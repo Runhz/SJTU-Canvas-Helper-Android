@@ -1,0 +1,263 @@
+.ms-bar-pass{display:contents}
+.native-runtime .agent-composer-shell .study-compose:has(.ms-compose-main){border:1px solid var(--line)!important;background:var(--card)!important;padding:8px 10px!important;box-shadow:0 4px 18px #4124140c!important;border-radius:22px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important}
+.native-runtime .agent-composer-shell .compose-main.ms-compose-main{display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:0!important;border:none!important;background:none!important;width:100%;box-shadow:none!important;gap:3px!important}
+.ms-compose-main>.study-compose-input{width:100%;padding:3px 6px!important;background:transparent!important;border:none!important;box-shadow:none!important}
+.ms-compose-main .study-chat-input{width:100%!important;min-height:35px!important;max-height:30dvh;padding:5px 4px!important;background:none!important}
+.native-runtime .ms-bottom-bar{display:flex;gap:5px;align-items:center;width:100%;min-width:0;container-type:inline-size}
+.native-runtime .ms-bottom-bar button{flex:none;touch-action:manipulation}
+.native-runtime .ms-bottom-bar .ms-add,.ms-model-picker button,.ms-config-link{border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px}
+.native-runtime .ms-bottom-bar .ms-add{width:34px;border-radius:50%;padding:0;color:var(--muted)}.ms-add[aria-expanded=true]{background:var(--accent-soft)!important;transform:rotate(45deg)}
+.native-runtime .ms-bottom-bar button.agent-pill{max-width:42%;min-width:0;overflow:hidden;flex:0 1 auto;background:var(--surface-soft)!important;display:flex;gap:5px;align-items:center;margin:0!important;border:0!important;padding:5px 10px!important;border-radius:18px!important;font-size:13px!important;color:var(--text)}
+.ms-bottom-bar .agent-pill-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ms-bottom-bar .agent-pill-tag{display:none!important}.ms-bottom-bar .agent-pill svg:first-child{color:var(--accent)}
+.native-runtime .agent-composer-shell .compose-main .ms-bottom-bar button:is(.chat-context-button,.chat-speed){display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-width:36px!important;width:auto!important;height:36px!important;padding:0 5px!important;background:none!important;font-size:12px!important;border:0;color:var(--muted)}
+.native-runtime .ms-bottom-bar .chat-speed{margin-right:2px!important;color:#50836c!important}.ms-bottom-bar .chat-speed small{white-space:nowrap;font:inherit}
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission{flex:0 0 auto;max-width:none;width:36px;height:36px;min-width:36px;min-height:36px;padding:0!important;border-radius:50%!important;justify-content:center;background:var(--surface-soft)!important;color:var(--muted)!important}
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission svg:first-child{color:currentColor}
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission .ms-permission-label{display:none}
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission[data-permission="workspace"],
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission[data-permission="safe"]{color:var(--muted)!important;background:var(--surface-soft)!important}
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission[data-permission="full_auto"]{color:var(--danger)!important;background:var(--danger-soft)!important}
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission.active{box-shadow:0 0 0 2px var(--line)!important}
+.native-runtime .ms-bottom-bar button.agent-pill.ms-permission[data-permission="full_auto"].active{box-shadow:0 0 0 2px var(--danger-line)!important}
+@container(min-width:560px){.native-runtime .ms-bottom-bar button.agent-pill.ms-permission{width:auto;min-width:0;padding:5px 11px!important;border-radius:18px!important;gap:5px}.native-runtime .ms-bottom-bar button.agent-pill.ms-permission .ms-permission-label{display:inline}}
+.ms-bottom-bar>.yansi-jelly-btn:last-child{margin-left:0!important;align-self:center!important;position:relative!important;inset:auto!important}
+@container(max-width:410px){.ms-bottom-bar .chat-speed small{display:none}.native-runtime .ms-bottom-bar .agent-pill:not(.ms-permission) svg:first-child{display:none}.native-runtime .ms-bottom-bar button.agent-pill:not(.ms-permission){max-width:36%;padding:4px 7px!important}}
+@container(max-width:300px){.ms-bottom-bar .chat-context-button small{display:none}.native-runtime .ms-bottom-bar .ms-add{width:26px}.native-runtime .ms-bottom-bar button.agent-pill.ms-permission{width:30px;height:32px;min-width:30px;min-height:32px}}
+.native-runtime .agent-composer-shell .ms-tools-pop{width:min(360px,100%)!important;max-height:min(60dvh,520px)!important;overflow:auto!important;overscroll-behavior:contain;padding:12px!important;left:0!important;right:auto!important;border-radius:19px!important;background:var(--card)!important}
+.native-runtime .agent-composer-shell .ms-tools-pop{display:grid!important;gap:3px;grid-template-columns:1fr}
+.native-runtime .agent-composer-shell .ms-tools-pop button.agent-pill{display:flex!important;align-items:center;gap:10px;width:100%!important;max-width:none!important;min-height:44px!important;justify-content:flex-start;padding:8px 12px!important;border:none!important;background:transparent!important;color:var(--text);font-size:14px!important}
+.native-runtime .agent-composer-shell .ms-tools-pop button.agent-pill[data-permission="safe"],
+.native-runtime .agent-composer-shell .ms-tools-pop button.agent-pill[data-permission="workspace"]{color:var(--muted)!important;background:transparent!important}
+.native-runtime .agent-composer-shell .ms-tools-pop button.agent-pill[data-permission="full_auto"],
+.native-runtime .agent-composer-shell .ms-tools-pop button.agent-pill[data-permission="full_auto"]:active{color:var(--danger)!important;background:var(--danger-soft)!important}
+.ms-tools-pop button:active,.ms-model-list button:active,.ms-chat-more button:active{background:var(--accent-soft)!important}
+
+/* Native menus stay visually still while opening and switching. Web Motion keeps its original animations. */
+.native-runtime .agent-composer-shell .agent-pill-popover,
+.native-runtime .agent-composer-shell .agent-pill-popover > *,
+.native-runtime .agent-composer-shell .agent-pill-popover .agent-popover-list > button { animation:none!important; }
+
+.native-runtime .agent-composer-shell .compact-model-menu,
+.native-runtime .agent-composer-shell .compact-permission-menu {
+  right:0!important;
+  left:0!important;
+  bottom:calc(100% + 8px)!important;
+  width:min(396px,calc(100% - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  max-height:min(68dvh,520px)!important;
+  margin-inline:auto!important;
+  padding:0!important;
+  gap:0!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  border:1px solid color-mix(in srgb,var(--line) 82%,var(--card))!important;
+  border-radius:22px!important;
+  background:var(--card)!important;
+  box-shadow:0 14px 38px rgba(61,36,22,.13),0 3px 10px rgba(61,36,22,.05)!important;
+}
+.native-runtime .compact-model-menu>.agent-popover-head,
+.native-runtime .compact-permission-menu>.agent-popover-head {
+  position:sticky;
+  top:0;
+  z-index:5;
+  min-height:48px;
+  padding:12px 14px 8px!important;
+  gap:8px;
+  background:var(--card);
+}
+.native-runtime .compact-model-menu>.agent-popover-head>strong,
+.native-runtime .compact-permission-menu>.agent-popover-head>strong {
+  color:var(--text);
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+.native-runtime .compact-model-menu>.agent-popover-head>.icon-button,
+.native-runtime .compact-permission-menu>.agent-popover-head>.icon-button {
+  flex:none;
+  width:32px;
+  height:32px;
+  min-height:0;
+  padding:0!important;
+  border-radius:50%;
+  background:transparent;
+  color:var(--muted);
+}
+.native-runtime .compact-model-menu .ms-model-picker { display:block; padding:0 14px; }
+.ms-model-section { padding:0 0 8px; }
+.ms-model-trigger {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px;
+  width:100%!important;
+  min-height:46px!important;
+  padding:0 2px!important;
+  border:0!important;
+  border-top:1px solid var(--line)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--text)!important;
+  text-align:left;
+}
+.ms-model-trigger:disabled { opacity:.62; }
+.ms-row-label { flex:none; color:var(--muted); font-size:12.5px; }
+.ms-model-current { min-width:0; margin-left:auto; overflow:hidden; font-size:13px; font-weight:660; text-overflow:ellipsis; white-space:nowrap; }
+.ms-model-trigger>svg { flex:none; color:var(--muted); transition:transform .16s ease!important; }
+.ms-model-trigger[aria-expanded=true]>svg { transform:rotate(180deg); }
+.ms-model-drawer { padding:0 0 8px; }
+.ms-model-drawer-head { display:flex; align-items:center; justify-content:space-between; min-height:30px; }
+.ms-model-drawer-head>span { color:var(--muted); font-size:11px; }
+.ms-model-drawer-head>button {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px;
+  width:auto!important;
+  min-height:30px!important;
+  padding:0 4px 0 8px!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+}
+.ms-model-drawer-head>button:active { background:var(--surface-soft)!important; color:var(--accent)!important; }
+.native-runtime .compact-model-menu .ms-model-search {
+  width:100%;
+  height:32px;
+  margin:2px 0 4px;
+  padding:0 10px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  outline:0;
+  background:var(--surface-soft);
+  color:var(--text);
+  font-size:12px;
+}
+.native-runtime .compact-model-menu .ms-model-search:focus { border-color:var(--accent-line); }
+.native-runtime .compact-model-menu .ms-model-list {
+  display:grid;
+  gap:2px;
+  max-height:176px;
+  margin:0 -4px;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.native-runtime .compact-model-menu .ms-model-list button {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px;
+  width:100%!important;
+  min-height:40px!important;
+  padding:0 9px!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:transparent!important;
+  color:var(--text)!important;
+  text-align:left;
+}
+.native-runtime .compact-model-menu .ms-model-list button:hover,
+.native-runtime .compact-model-menu .ms-model-list button:active { background:var(--surface-soft)!important; }
+.native-runtime .compact-model-menu .ms-model-list button[aria-pressed=true] { background:var(--accent-soft)!important; color:var(--accent)!important; }
+.native-runtime .compact-model-menu .ms-model-list button>svg { flex:none; margin-left:auto; }
+.ms-model-name { min-width:0; overflow:hidden; font-size:12.5px; font-weight:600; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
+.ms-model-help { margin:5px 2px 0; color:var(--muted); font-size:10.5px; line-height:1.45; }
+.ms-effort-section { padding:10px 0 8px; border-top:1px solid var(--line); }
+.native-runtime .compact-model-menu>.ms-thinking-row {
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:46px;
+  margin:0 14px;
+  padding:7px 0;
+  border-top:1px solid var(--line);
+}
+.ms-thinking-row>span { display:inline-flex; align-items:center; gap:6px; color:var(--text); font-size:12.5px; font-weight:650; }
+.ms-thinking-row>span svg { color:var(--muted); }
+.native-runtime .compact-model-menu .ms-thinking-row .segmented { gap:2px; padding:2px; border-radius:10px; background:var(--surface-soft); }
+.native-runtime .compact-model-menu .ms-thinking-row .segmented button { min-height:32px; padding:0 11px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:11.5px; }
+.native-runtime .compact-model-menu .ms-thinking-row .segmented button.selected { background:var(--card); color:var(--accent); box-shadow:0 1px 3px rgba(65,40,24,.1); }
+.native-runtime .compact-model-menu>.model-pref-link {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:calc(100% - 28px);
+  min-height:44px;
+  margin:0 14px;
+  padding:8px 0 11px;
+  border:0;
+  border-top:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  font-size:11.5px;
+  text-align:left;
+}
+.native-runtime .compact-model-menu>.model-pref-link span { flex:1; }
+.native-runtime .compact-model-menu>.model-pref-link:hover { color:var(--accent); }
+.native-runtime .compact-model-menu>.ms-config-link { width:calc(100% - 28px); margin:0 14px 12px; justify-content:flex-start; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-soft); }
+.ms-model-error { margin:0 14px 12px; padding:8px 10px; border-radius:10px; background:var(--danger-soft); color:var(--danger); font-size:11px; line-height:1.45; }
+
+.native-runtime .agent-composer-shell .compact-permission-menu { max-height:min(60dvh,440px)!important; }
+.native-runtime .compact-permission-menu .agent-popover-list { display:grid; gap:4px; padding:0 10px 10px; }
+.native-runtime .compact-permission-menu .agent-popover-list>button {
+  min-height:56px;
+  padding:9px 10px!important;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:var(--surface-soft);
+  box-shadow:none;
+}
+.native-runtime .compact-permission-menu .agent-popover-list>button[data-permission="full_auto"] {
+  border-color:var(--danger-line);
+  background:var(--danger-soft);
+  color:var(--danger);
+}
+.native-runtime .compact-permission-menu .agent-popover-list>button>span { min-width:0; }
+.native-runtime .compact-permission-menu .agent-popover-list>button strong { font-size:12.5px; font-weight:650; }
+.native-runtime .compact-permission-menu .agent-popover-list>button small { margin-top:2px; font-size:10.5px; line-height:1.42; }
+.native-runtime .compact-permission-menu .agent-popover-list>button>svg { flex:none; }
+
+@media(max-width:300px){
+  .native-runtime .agent-composer-shell .compact-model-menu,
+  .native-runtime .agent-composer-shell .compact-permission-menu { width:calc(100% - 16px)!important; max-width:calc(100vw - 16px)!important; }
+  .native-runtime .compact-model-menu>.ms-thinking-row { flex-wrap:wrap; }
+  .native-runtime .compact-model-menu .ms-thinking-row .segmented { width:100%; }
+  .native-runtime .compact-model-menu .ms-thinking-row .segmented button { flex:1; }
+}
+.native-runtime .chat-more .ms-chat-more{border-radius:18px!important;background:var(--card)!important;box-shadow:0 12px 40px #32271c1c!important;padding:8px!important;width:min(270px,80vw)!important;max-height:62dvh;overflow:auto;border:1px solid var(--line)}.ms-chat-more .chat-more-section+.chat-more-section{border-top:1px solid var(--line);padding-top:6px;margin-top:5px}.native-runtime .ms-chat-more button[role=menuitem]{padding:10px 12px!important;min-height:44px;gap:10px;border-radius:12px!important;font-size:14px!important}.ms-chat-more .chat-more-heading{font-size:11px!important;color:var(--muted);padding:6px 12px}
+
+/* The native player stays in one measured box. Only the study column scrolls. */
+.native-runtime .app-content:has(.recordings-stage:not([hidden]) .playing-lesson){display:flex!important;flex-direction:column;overflow:hidden!important;min-height:0!important;overscroll-behavior:none;container-type:inline-size}
+.app-content:has(.recordings-stage:not([hidden]) .playing-lesson)>.ms-course-back{display:none!important}
+.native-runtime .app-content .recordings-stage:not([hidden]):has(.playing-lesson),.native-runtime .recordings-stage:not([hidden]) .playing-lesson,.native-runtime .playing-lesson>.recordings-player-stage{display:flex!important;flex-direction:column!important;flex:1 1 0!important;width:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;transform:none!important;animation:none!important;transition:none!important;gap:8px!important;margin:0!important;padding:0!important}
+.native-runtime .playing-lesson .recordings-player-head{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex:none;margin:0!important;min-height:42px}
+.playing-lesson .recordings-player-head h2{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:550;color:var(--text)}.playing-lesson .back-button{flex:none}
+.native-runtime .playing-lesson .learning-layout{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-height:0!important;height:100%!important;flex:1 1 0!important;overflow:hidden!important;align-items:start!important;gap:16px!important}
+.native-runtime .playing-lesson .learning-player{display:flex!important;flex-direction:column;position:relative!important;inset:auto!important;min-width:0;min-height:0;max-height:100%;gap:8px;transform:none!important;overflow:hidden!important}
+.native-runtime .playing-lesson .learning-materials{min-height:0!important;height:100%!important;max-height:100%!important;min-width:0;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:20px;scrollbar-width:thin}
+.native-runtime .playing-lesson .player-card{flex:none;width:100%;min-width:0;overflow:hidden!important;background:#171715;border-radius:17px;position:relative;margin:0!important}
+.native-runtime .playing-lesson .inline-player-stage{display:block;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9;max-height:calc(100dvh - 270px)!important;margin:0!important;transform:none!important;animation:none!important}
+.native-runtime .playing-lesson .unified-playback{display:flex!important;align-items:center!important;flex-flow:row nowrap!important;overflow-x:auto!important;scrollbar-width:none;width:100%;height:46px;min-height:46px!important;gap:3px!important;padding:2px 8px!important;position:relative!important;inset:auto!important;opacity:1;transform:none!important;transition:opacity .16s linear!important;animation:none!important}
+.native-runtime .playing-lesson .unified-playback[aria-hidden=true]{opacity:0!important;pointer-events:none}
+.unified-playback .lesson-scrub{accent-color:#e08b67;flex:1 1 110px;min-width:66px;height:34px;touch-action:none}
+.native-runtime .playing-lesson .unified-playback button{flex:0 0 auto;min-width:36px;min-height:40px;transform:none!important;transition:background-color .12s!important}.unified-playback .player-timecode{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.native-runtime .playing-lesson .lesson-study-actions{display:flex!important;align-items:center;gap:8px!important;margin:0!important}.native-runtime .lesson-study-actions>button:first-child{flex:1}.native-runtime .lesson-study-actions>button:last-child{flex:none}
+@container(max-width:825px){.native-runtime .playing-lesson .learning-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important}.native-runtime .playing-lesson .inline-player-stage{max-height:32dvh!important}.native-runtime .playing-lesson .learning-materials{border:0!important;padding-left:0!important}.native-runtime .playing-lesson .learning-player{gap:4px}.native-runtime .playing-lesson .lesson-study-actions{max-height:40px}.native-runtime .playing-lesson .unified-playback button{min-width:32px!important;padding-inline:4px!important}}
+
+.ms-bar-space{flex:1 1 auto;min-width:0}.native-runtime .ms-bottom-bar .ms-strength{font-size:11px;color:var(--accent);white-space:nowrap}.native-runtime .ms-bottom-bar .ms-add{background:var(--surface-soft);min-height:34px;border-radius:50%}
+.native-runtime .agent-composer-shell .ms-bottom-bar button[type=submit],.native-runtime .ms-bottom-bar button[aria-label="停止生成"]{display:inline-grid!important;place-items:center!important;border-radius:50%!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:none!important;padding:0!important;background:var(--accent)!important;color:white!important;border:none!important}.native-runtime .ms-bottom-bar button[type=submit]:disabled{background:var(--line)!important;color:var(--muted)!important;opacity:.85!important}
+.native-runtime .agent-composer-shell .study-compose:has(.ms-compose-main){padding:10px 12px!important;box-shadow:0 3px 16px #42332609!important}.native-runtime .agent-composer-shell .study-compose:has(.ms-compose-main):focus-within{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))!important}
+.ms-pop-label{font-size:12px;font-weight:500;color:var(--muted);padding:6px 10px}.ms-quick-prompts{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px}.ms-quick-prompts button{font-size:12px;border:0;color:var(--accent);border-radius:12px;background:var(--accent-soft);padding:9px 12px}
+@media(max-width:759px),(orientation:portrait){
+  html.yansi-soft-keyboard-open .study-workspace .native-runtime .app-shell:has(.is-assistant-tab) nav.bottom-nav.mobile-float-nav{display:none!important}
+  html.yansi-soft-keyboard-open .native-runtime .app-shell:has(.is-assistant-tab) .app-content{padding-bottom:0!important}
+}
+@media(max-height:510px) and (max-width:759px),(max-height:510px) and (orientation:portrait){
+  .study-workspace .native-runtime .app-shell:has(.is-assistant-tab:focus-within) nav.bottom-nav.mobile-float-nav{display:none!important}
+  .native-runtime .app-shell:has(.is-assistant-tab:focus-within) .app-content{padding-bottom:0!important}
+}
+@media(max-width:480px){.native-runtime .ms-bottom-bar{gap:2px}.native-runtime .agent-composer-shell .ms-bottom-bar button.agent-pill{padding:3px 7px!important;max-width:38%}}

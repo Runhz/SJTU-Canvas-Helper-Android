@@ -5,11 +5,23 @@ import App from './App';
 beforeEach(()=>{Object.defineProperty(window,'innerWidth',{value:393,configurable:true});localStorage.clear();window.scrollTo=vi.fn();vi.useFakeTimers();vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>setTimeout(()=>callback(0),0));vi.stubGlobal('cancelAnimationFrame',clearTimeout);vi.setSystemTime(new Date('2026-10-15T08:00:00+08:00'));});
 afterEach(()=>{cleanup();vi.useRealTimers();vi.unstubAllGlobals();});
 describe('演示主流程',()=>{
+  it('从作业进入对应讲次，切换同课程视频与配套讲义',()=>{
+    render(<App/>);
+    fireEvent.click(screen.getByRole('button',{name:/计算机网络.*实验 2：Socket 编程/}));
+    fireEvent.click(screen.getByRole('button',{name:/真人课堂 · TCP/}));
+    expect(screen.getByLabelText('主机位视频').getAttribute('src')).toMatch(/ocw\/a1-/);
+    expect(screen.queryByText(/合成配音|中文速讲/)).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:/以太网与介质访问控制/}));
+    expect(screen.getByLabelText('主机位视频').getAttribute('src')).toMatch(/ocw\/a5-/);
+    fireEvent.click(screen.getByRole('button',{name:'随堂讲义'}));
+    expect(localStorage.getItem('canvas-open-file-v1:demo')).toContain('lesson_a5');
+  });
   it('collapses an active dual workspace while system split shrinks, then restores both pages',()=>{
     Object.defineProperty(window,'innerWidth',{value:1200,configurable:true});
     const view=render(<App layoutPreview/>);
-    fireEvent.click(screen.getByRole('button',{name:'选中右栏'}));
-    fireEvent.click(within(screen.getByRole('navigation',{name:'左侧导航'})).getByRole('button',{name:'课程'}));
+    expect(view.container.querySelector('.workspace-pane-header')).toBeNull();
+    fireEvent.pointerDown(screen.getByRole('region',{name:/^右栏/}));
+    fireEvent.click(within(screen.getByRole('navigation',{name:'分屏快捷导航'})).getByRole('button',{name:'课程'}));
     Object.defineProperty(window,'innerWidth',{value:500,configurable:true});fireEvent(window,new Event('resize'));act(()=>vi.advanceTimersByTime(20));
     expect(view.container.querySelectorAll('.app-shell')).toHaveLength(1);
     expect(screen.getByRole('region',{name:'右栏 课程'})).toBeTruthy();
@@ -22,27 +34,49 @@ describe('演示主流程',()=>{
   it('restores the original Pad shell after closing A split instead of stretching a pane',()=>{
     Object.defineProperty(window,'innerWidth',{value:1200,configurable:true});
     const view=render(<App layoutPreview/>);expect(view.container.querySelectorAll('.app-shell')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button',{name:'选中右栏'}));fireEvent.click(screen.getByRole('button',{name:'切换为单栏'}));
-    expect(view.container.querySelector('.app-shell.tablet-layout')).toBeTruthy();expect(view.container.querySelector('.app-header')).toBeNull();expect(view.container.querySelector('.bottom-nav')).toBeTruthy();expect(screen.getByRole('button',{name:'切换为双栏'}).closest('nav')).toBeTruthy();expect(view.container.querySelector('.workspace-rail')).toBeNull();expect(view.container.querySelector('.workspace-pane-label')).toBeNull();
+    fireEvent.pointerDown(screen.getByRole('region',{name:/^右栏/}));fireEvent.click(screen.getByRole('button',{name:'切换为单栏'}));
+    expect(view.container.querySelector('.app-shell.tablet-layout')).toBeTruthy();expect(view.container.querySelector('.app-header')).toBeNull();expect(view.container.querySelector('.bottom-nav')).toBeTruthy();expect(screen.getByRole('button',{name:'切换为双栏'}).closest('nav')).toBeTruthy();expect(view.container.querySelector('.workspace-bottom-dock')).toBeNull();expect(view.container.querySelector('.workspace-pane-header')).toBeNull();
   });
   it('also collapses and restores when only the system window height changes',()=>{
     const height=innerHeight;Object.defineProperty(window,'innerWidth',{value:1000,configurable:true});Object.defineProperty(window,'innerHeight',{value:700,configurable:true});
-    try{const view=render(<App layoutPreview/>);fireEvent.click(screen.getByRole('button',{name:'选中右栏'}));
+    try{const view=render(<App layoutPreview/>);fireEvent.pointerDown(screen.getByRole('region',{name:/^右栏/}));
       Object.defineProperty(window,'innerHeight',{value:250,configurable:true});fireEvent(window,new Event('resize'));act(()=>vi.advanceTimersByTime(20));
-      expect(view.container.querySelectorAll('.app-shell')).toHaveLength(1);expect(screen.getByRole('region',{name:'右栏 助手'})).toBeTruthy();expect(view.container.querySelector('.app-header')).toBeNull();
+      expect(view.container.querySelectorAll('.app-shell')).toHaveLength(1);expect(screen.getByRole('region',{name:'右栏 砚思'})).toBeTruthy();expect(view.container.querySelector('.app-header')).toBeNull();
       Object.defineProperty(window,'innerHeight',{value:500,configurable:true});fireEvent(window,new Event('resize'));act(()=>vi.advanceTimersByTime(20));
       expect(view.container.querySelectorAll('.app-shell')).toHaveLength(2);expect(screen.getByRole('region',{name:'左栏 录播'})).toBeTruthy();
     }finally{Object.defineProperty(window,'innerHeight',{value:height,configurable:true});}
   });
-  it('Pad toggles immediately and shared navigation changes only the selected pane',()=>{
+  it('Pad toggles immediately, morphs connected 3-dot capsule for swap and exit, drags ratio, and navigates focused pane',()=>{
     const original=innerWidth;Object.defineProperty(window,'innerWidth',{value:1200,configurable:true});
     try{
       const view=render(<App/>);expect(view.container.querySelectorAll('.app-shell')).toHaveLength(1);
       fireEvent.click(screen.getByRole('button',{name:'切换为双栏'}));
       expect(view.container.querySelectorAll('.app-shell')).toHaveLength(2);
-      fireEvent.click(screen.getByRole('button',{name:'选中右栏'}));fireEvent.click(within(screen.getByRole('navigation',{name:'左侧导航'})).getByRole('button',{name:'课程'}));
-      expect(screen.getByRole('region',{name:'左栏 总览'})).toBeTruthy();expect(screen.getByRole('region',{name:'右栏 课程'})).toBeTruthy();
-      fireEvent.click(screen.getByRole('button',{name:'切换为单栏'}));expect(view.container.querySelectorAll('.app-shell')).toHaveLength(1);expect(screen.getByRole('region',{name:'右栏 课程'})).toBeTruthy();
+      const handle=screen.getByRole('separator',{name:'调整分屏比例与操作'});
+      fireEvent.pointerDown(handle,{pointerId:1,clientX:600});
+      fireEvent.pointerUp(handle,{pointerId:1,clientX:600});
+      const menu=screen.getByRole('dialog',{name:'分屏控制菜单'});
+      expect(within(menu).queryByRole('button',{name:'1 : 2'})).toBeNull();
+      expect(within(menu).getByRole('button',{name:'调换左右栏'})).toBeTruthy();
+      expect(within(menu).getByRole('button',{name:'退出分屏'})).toBeTruthy();
+      fireEvent.click(within(menu).getByRole('button',{name:'调换左右栏'}));
+      expect(screen.getByRole('region',{name:'左栏 砚思'})).toBeTruthy();
+      expect(screen.getByRole('region',{name:'右栏 总览'})).toBeTruthy();
+      fireEvent(handle,Object.assign(new MouseEvent('pointerdown',{bubbles:true,clientX:600}),{pointerId:2}));
+      fireEvent(handle,Object.assign(new MouseEvent('pointermove',{bubbles:true,clientX:400}),{pointerId:2}));
+      fireEvent(handle,Object.assign(new MouseEvent('pointerup',{bubbles:true,clientX:400}),{pointerId:2}));
+      expect(view.container.querySelector<HTMLElement>('.workspace-pages')?.style.getPropertyValue('--split-ratio')).toBe('0.333');
+      fireEvent.click(within(screen.getByRole('navigation',{name:'分屏快捷导航'})).getByRole('button',{name:'课程'}));
+      expect(screen.getByRole('region',{name:'右栏 课程'})).toBeTruthy();
+      fireEvent(handle,Object.assign(new MouseEvent('pointerdown',{bubbles:true,clientX:400}),{pointerId:3,pointerType:'touch'}));
+      fireEvent(handle,Object.assign(new MouseEvent('pointerup',{bubbles:true,clientX:400}),{pointerId:3,pointerType:'touch'}));
+      const openedMenu=screen.getByRole('dialog',{name:'分屏控制菜单'});
+      fireEvent.click(within(openedMenu).getByRole('button',{name:'退出分屏'}));
+      expect(view.container.querySelectorAll('.app-shell')).toHaveLength(2);
+      fireEvent.pointerDown(within(openedMenu).getByRole('button',{name:'退出分屏'}));
+      fireEvent.click(within(openedMenu).getByRole('button',{name:'退出分屏'}));
+      expect(view.container.querySelectorAll('.app-shell')).toHaveLength(1);
+      expect(screen.getByRole('region',{name:'右栏 课程'})).toBeTruthy();
       expect(screen.queryByRole('button',{name:'提醒消息'})).toBeNull();fireEvent.click(screen.getByRole('button',{name:'总览'}));fireEvent.click(screen.getByRole('button',{name:'提醒消息'}));expect(screen.getByRole('dialog')).toBeTruthy();
     }finally{Object.defineProperty(window,'innerWidth',{value:original,configurable:true});}
   });
@@ -51,13 +85,14 @@ describe('演示主流程',()=>{
     const menu=screen.getByRole('button',{name:'实验 2：Socket 编程的操作'});
     fireEvent.contextMenu(menu.parentElement!);
     fireEvent.click(screen.getByRole('button',{name:'忽略这项作业 · 停止提醒'}));
-    expect(container.querySelector('.overview-number')?.textContent).toBe('3');
+    expect(container.querySelector('.overview-number')?.textContent).toBe('11');
     unmount();const next=render(<App/>);
-    expect(next.container.querySelector('.overview-number')?.textContent).toBe('3');
+    expect(next.container.querySelector('.overview-number')?.textContent).toBe('11');
+    fireEvent.click(screen.getByRole('button',{name:'筛选与导出'}));
     fireEvent.click(screen.getByRole('button',{name:'已忽略 1'}));
     fireEvent.click(screen.getByRole('button',{name:'实验 2：Socket 编程的操作'}));
     fireEvent.click(screen.getByRole('button',{name:'恢复显示与提醒'}));
-    expect(next.container.querySelector('.overview-number')?.textContent).toBe('4');
+    expect(next.container.querySelector('.overview-number')?.textContent).toBe('12');
   });
   it('学期选择在课程与提醒间共享，课程移除后可以恢复',()=>{
     render(<App/>);
@@ -77,7 +112,7 @@ describe('演示主流程',()=>{
   });
   it('演示提交更新面板，刷新后保留状态且不再生成该作业提醒',()=>{
     const {container,unmount}=render(<App/>);
-    expect(container.querySelector('.overview-number')?.textContent).toBe('4');
+    expect(container.querySelector('.overview-number')?.textContent).toBe('12');
     fireEvent.click(screen.getByRole('button',{name:/计算机网络.*实验 2：Socket 编程/}));
     const input=screen.getByTestId('attachment-input');
     fireEvent.change(input,{target:{files:[new File(['演示'],'中文作业.txt',{type:'text/plain'})]}});
@@ -86,13 +121,13 @@ describe('演示主流程',()=>{
     act(()=>vi.advanceTimersByTime(1200));
     expect(screen.getByRole('heading',{name:'这项待办，完成了。'})).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'查看控制面板'}));
-    expect(container.querySelector('.overview-number')?.textContent).toBe('3');
+    expect(container.querySelector('.overview-number')?.textContent).toBe('11');
     const saved=JSON.parse(localStorage.getItem('sjtu-canvas-demo-v1')!);
     expect(saved.assignments.find((a:{id:string})=>a.id==='a1').submission).toBe('submitted');
     const existingIds=saved.reminders.filter((r:{assignmentId:string})=>r.assignmentId==='a1').map((r:{id:string})=>r.id);
     unmount();
     const reloaded=render(<App/>);
-    expect(reloaded.container.querySelector('.overview-number')?.textContent).toBe('3');
+    expect(reloaded.container.querySelector('.overview-number')?.textContent).toBe('11');
     act(()=>vi.advanceTimersByTime(6*3600_000));
     const next=JSON.parse(localStorage.getItem('sjtu-canvas-demo-v1')!);
     expect(next.reminders.filter((r:{assignmentId:string;read:boolean})=>r.assignmentId==='a1'&&!r.read)).toHaveLength(0);
@@ -117,18 +152,28 @@ describe('演示主流程',()=>{
     expect(document.activeElement).toBe(input);
     expect((input as HTMLInputElement).value).toBe('网络');
   });
-  it('取消任务停止进度并可重试',()=>{
+  it('取消任务停止进度并可重试',async()=>{
+    // jsdom Blob lacks text(); use Node’s complete Blob implementation.
+    vi.stubGlobal('Blob',(await import('node:buffer')).Blob);
+    const requests:AbortSignal[]=[];
+    vi.stubGlobal('fetch',vi.fn(async(url:string,init:RequestInit)=>{
+      if(!String(url).includes('/docs/net1/content'))return new Response('{}');
+      requests.push(init.signal!);
+      if(requests.length===1)return new Promise<Response>((_,reject)=>init.signal?.addEventListener('abort',()=>reject(Error('aborted'))));
+      return new Response('%PDF-1.4',{headers:{'content-type':'application/pdf'}});
+    }));
     render(<App/>);
     fireEvent.click(screen.getByRole('button',{name:'课程'}));
     fireEvent.click(screen.getByRole('button',{name:/CS3310.*计算机网络/}));
     fireEvent.click(screen.getByRole('button',{name:'下载 第 5 讲 · 网络层.pdf'}));
     fireEvent.click(screen.getByRole('button',{name:'下载'}));
-    fireEvent.click(screen.getByRole('button',{name:'取消'}));
+    fireEvent.click(screen.getByRole('button',{name:'取消下载 第 5 讲 · 网络层.pdf'}));
     act(()=>vi.advanceTimersByTime(5000));
     let task=JSON.parse(localStorage.getItem('sjtu-canvas-demo-v1')!).downloads.find((d:{id:string})=>d.id==='net:net1');
     expect(task.status).toBe('cancelled');expect(task.progress).toBe(0);
     fireEvent.click(screen.getByRole('button',{name:'重试'}));
-    act(()=>vi.advanceTimersByTime(11000));
+    await act(async()=>{await Promise.resolve();});
+    expect(requests).toHaveLength(2);expect(requests[0].aborted).toBe(true);
     task=JSON.parse(localStorage.getItem('sjtu-canvas-demo-v1')!).downloads.find((d:{id:string})=>d.id==='net:net1');
     expect(task.status).toBe('completed');expect(task.progress).toBe(100);
   });

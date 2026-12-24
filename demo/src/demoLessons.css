@@ -1,0 +1,15 @@
+.demo-lessons {margin:14px 0; padding:6px 15px; border:1px solid color-mix(in srgb,currentColor 13%,transparent); border-radius:18px; color:inherit; background:color-mix(in srgb,currentColor 2%,transparent)}
+.demo-lessons header,.demo-lessons button,.demo-lessons header strong,.demo-lessons a,.demo-lesson-actions {display:flex;align-items:center;gap:8px}
+.demo-lessons header {justify-content:space-between;flex-wrap:wrap;font-size:14px;padding:9px 0 13px}
+.demo-lessons a {font-size:12px;text-decoration:none;color:var(--accent,#bc6046)}
+.demo-lessons button {width:100%;padding:11px 4px;text-align:left;color:inherit;border:0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);background:transparent}
+.demo-lessons button:not(:disabled):hover,.demo-lessons button[aria-current] {color:var(--accent,#bc6046);opacity:1}
+.demo-lessons time,.lesson-no {font-size:12px;font-variant-numeric:tabular-nums;opacity:.8}
+.lesson-name {flex:1;min-width:0;display:grid;gap:3px;font-size:14px}
+.lesson-name small {opacity:.77;font-size:12px}
+.demo-lesson-actions {flex-wrap:wrap;margin:12px 0}
+.demo-lesson-actions .text-button {height:auto;white-space:normal;text-align:left}
+
+.lecture-credit {display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;font-size:12px;line-height:1.6;opacity:.88}
+.lecture-credit a {display:inline-flex;align-items:center;gap:4px;color:var(--accent,#bc6046)}
+.demo-lessons header small {font-size:12px;opacity:.82}

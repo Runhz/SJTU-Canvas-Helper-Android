@@ -25,11 +25,21 @@ dist-ssr
 opencode.json
 
 # Android local build output and signing material
+src-tauri/target/
+src-tauri/build-temp/
 src-tauri/gen/android-upstream-template/
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/local.properties
 *.jks
 *.keystore
 keystore.properties
 artifacts/
+__pycache__/
+*.pyc
+*.bak
+*.tsbuildinfo
+demo/vitest-*.json
 
 tools/ai-core-tests/target/
 

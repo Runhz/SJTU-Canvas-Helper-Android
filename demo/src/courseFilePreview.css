@@ -1,0 +1,53 @@
+.course-file-preview { display: grid; gap: 12px; min-width: 0; }
+.course-file-preview .reader-heading > div { min-width: 0; overflow-wrap: anywhere; }
+.course-preview-toolbar, .course-sheet-filters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.course-preview-toolbar select, .course-sheet-filters select,
+.course-sheet-filters input, .course-page-picker input {
+  color: inherit; background: var(--surface, transparent); border: 1px solid var(--border, #c7bdb2);
+  border-radius: 8px; min-height: 30px; padding: 3px 8px; font: inherit;
+}
+.course-page-picker input { width: 62px; }
+.course-preview-more { margin-inline-start: auto; position: relative; }
+.course-preview-more[open] { display: grid; gap: 4px; }
+.course-preview-more summary { cursor: pointer; padding: 4px 8px; }
+.course-preview-layout {
+  display: flex; min-width: 0; position: relative; border: 1px solid var(--border, #d5cbc0);
+  border-radius: 12px; overflow: hidden; height: clamp(340px, 65vh, 900px);
+}
+.compact-document .course-preview-layout { height: clamp(280px, 49vh, 680px); }
+.course-thumb-panel {
+  width: 112px; flex: 0 0 auto; padding: 8px; overflow: auto; scrollbar-width: thin;
+  border-inline-end: 1px solid var(--border, #d5cbc0); background: var(--surface, transparent);
+}
+.course-thumb-row { display: flex; align-items: center; gap: 5px; margin-block: 6px; }
+.course-thumb { display: grid; flex: 1; min-width: 0; place-items: center; gap: 3px; color: inherit; padding: 4px; }
+.course-thumb[aria-current] { outline: 1px solid currentColor; border-radius: 6px; }
+.course-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
+.course-canvas-scroll {
+  width: 100%; min-width: 0; overflow: auto; padding: 12px; background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.course-canvas-sheet {
+  margin-inline: auto; position: relative; line-height: 0; max-width: none; isolation: isolate;
+}
+.course-canvas-sheet img { width: 100%; height: auto; display: block; background: #fff; }
+.course-canvas-sheet.is-selecting { cursor: crosshair; touch-action: none; user-select: none; }
+.course-crop-region { position: absolute; z-index: 1; pointer-events: none; border: 2px solid #a74c35; background: #e8997733; }
+.course-structured-content pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.course-source { margin: 0; }
+.course-source figcaption { font-size: .84em; opacity: .75; }
+.course-sheet-scroll { overflow: auto; max-height: min(60vh, 620px); }
+.course-sheet-scroll td, .course-sheet-scroll th { border: 1px solid var(--border, #d5cbc0); padding: 6px 9px; min-width: 35px; }
+.course-sheet-scroll table { border-collapse: collapse; white-space: pre-wrap; }
+.course-notebook-cell { border: 1px solid var(--border, #d5cbc0); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+.course-notebook-cell img { display: block; max-width: 100%; max-height: 420px; object-fit: contain; }
+.course-zip-list { max-height: min(60vh, 620px); overflow: auto; }
+.course-zip-row { display: flex; gap: 6px; align-items: center; overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .course-thumb-panel { width: 84px; }
+  .course-canvas-scroll { padding: 6px; }
+}

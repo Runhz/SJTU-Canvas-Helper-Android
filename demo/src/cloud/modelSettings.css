@@ -1,0 +1,43 @@
+.cloud-modal-stack.model-settings {gap:18px;container-type:inline-size;padding:4px 0}
+.model-settings .model-credentials:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.model-settings .model-credentials[hidden] {display:none}
+.model-credentials > :last-child {grid-column:1/-1}
+.model-settings .model-providers {gap:5px;background:var(--surface-soft);padding:5px;border-radius:14px}
+.model-settings .model-providers button {flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;border:0;background:transparent;min-height:36px;color:var(--muted);box-shadow:none}
+.model-settings .model-providers button.is-active {background:var(--card);color:var(--accent);box-shadow:0 1px 4px #38200a16}
+.model-settings .cloud-field-row {gap:8px;min-width:0}
+.model-settings .cloud-field-row label,.model-settings .cloud-field-head {justify-content:flex-start;gap:8px;color:var(--text);font-size:13px}
+.model-settings .cloud-field-row label:has(.cloud-input) {flex-direction:column;align-items:stretch}
+.model-settings .cloud-input {width:100%;min-width:0;height:40px;box-sizing:border-box;font-size:13px;border-radius:10px;padding-inline:12px}
+.model-id-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.model-settings .model-id-row .button {height:40px;min-height:0;font-size:13px}
+.model-sizes {display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(108px,1.8fr);gap:6px}
+.model-sizes button {background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;min-height:36px;font:inherit;font-size:13px;cursor:pointer;padding:0}
+.model-sizes button[aria-pressed=true],.model-sizes button:hover {background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.model-settings details summary {cursor:pointer;font-size:13px;font-weight:550;color:var(--muted);padding-block:6px}
+.model-settings details[open] summary {margin-bottom:10px}
+.model-settings .model-extra {border-top:1px solid var(--line);padding-top:10px}
+.model-settings .model-extra>.cloud-field-row {gap:14px}
+.model-settings .yansi-api-card {border:0;padding:0;box-shadow:none;background:none;gap:12px}
+.model-settings .cloud-modal-actions {display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:0}
+.model-settings .yansi-api-remember {margin-right:auto}
+.model-settings .model-id-row > span {font-size:12px;color:var(--muted)}
+.model-settings label:has(input[type=checkbox]) {display:flex;align-items:center;gap:9px;cursor:pointer}
+.model-settings label input[type=checkbox] {
+  appearance:none;box-sizing:border-box;width:32px;height:19px;flex:0 0 32px;
+  margin:0;border:0;border-radius:20px;padding:3px;background:color-mix(in srgb,var(--muted) 45%,var(--card));
+  cursor:pointer;transition:background-color .18s;
+}
+.model-settings label input[type=checkbox]::before {content:"";display:block;border-radius:50%;width:13px;height:13px;background:white;box-shadow:0 1px 3px #0003;transition:transform .18s}
+.model-settings label input[type=checkbox]:checked {background:var(--accent)}
+.model-settings label input[type=checkbox]:checked::before {transform:translateX(13px)}
+.model-settings label input[type=checkbox]:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@media(forced-colors:active){.model-settings label input[type=checkbox]{appearance:auto}}
+@container (max-width:560px) {
+  .model-settings .model-credentials:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+  .model-settings .model-providers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .model-settings .model-providers button {padding-inline:3px;font-size:12px}
+  .model-sizes {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .model-settings .model-sizes input {grid-column:auto;padding-inline:4px;font-size:12px}
+  .model-settings .cloud-field-head {flex-wrap:wrap}
+}

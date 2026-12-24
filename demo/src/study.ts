@@ -48,11 +48,35 @@ export function updateStudy(prefs:StudyPreferences,kind:'assignment'|'course',id
   return {...prefs,[key]:Array.from(new Set([...prefs[key],id]))};
 }
 export interface SubtitleLine {bg:number;ed:number;res:string}
+export function normalizeSubtitleLines(lines:readonly SubtitleLine[]):SubtitleLine[]{
+  const unique=new Map<string,SubtitleLine>();
+  for(const raw of lines){
+    const res=String(raw?.res??'').trim();
+    const bg=Number(raw?.bg),ed=Number(raw?.ed);
+    if(!res||!Number.isFinite(bg)||bg<0||!Number.isSafeInteger(Math.floor(bg)))continue;
+    const start=Math.floor(bg),end=Number.isFinite(ed)&&ed>start?Math.floor(ed):0;
+    const key=`${start}\u0000${res}`,prior=unique.get(key);
+    if(!prior||end>prior.ed)unique.set(key,{bg:start,ed:end,res});
+  }
+  const ordered=[...unique.values()].sort((a,b)=>a.bg-b.bg||a.ed-b.ed||a.res.localeCompare(b.res));
+  for(let i=0;i<ordered.length;i++){
+    const next=ordered[i+1]?.bg;
+    if(ordered[i].ed<=ordered[i].bg)ordered[i].ed=(next&&next>ordered[i].bg?next:ordered[i].bg+3000);
+  }
+  return ordered;
+}
 export function subtitleTime(ms:number,srt=false){
   const value=Math.max(0,Math.floor(Number.isFinite(ms)?ms:0));
   const time=[Math.floor(value/3600000),Math.floor(value/60000)%60,Math.floor(value/1000)%60].map(v=>String(v).padStart(2,'0')).join(':');
   return srt?`${time},${String(value%1000).padStart(3,'0')}`:time;
 }
 export function subtitleExport(lines:SubtitleLine[],format:'srt'|'txt'){
-  return lines.map((line,i)=>format==='srt'?`${i+1}\n${subtitleTime(line.bg,true)} --> ${subtitleTime(Math.max(line.bg+1,line.ed||lines[i+1]?.bg||line.bg+3000),true)}\n${line.res}\n`:`[${subtitleTime(line.bg)}] ${line.res}`).join('\n');
+  const ordered=normalizeSubtitleLines(lines);
+  return ordered.map((line,i)=>format==='srt'?`${i+1}\n${subtitleTime(line.bg,true)} --> ${subtitleTime(Math.max(line.bg+1,line.ed),true)}\n${line.res}\n`:`[${subtitleTime(line.bg)}] ${line.res}`).join('\n');
+}
+export function formatCourseCode(code:string){
+  const trimmed=code.trim();
+  if(!trimmed||trimmed.length<=14)return trimmed;
+  const match=trimmed.match(/(?:^|[-_\s()（）])([A-Za-z]{2,6}\d{3,5}[A-Za-z]?)(?=$|[-_\s()（）])/);
+  return match?match[1].toUpperCase():trimmed;
 }

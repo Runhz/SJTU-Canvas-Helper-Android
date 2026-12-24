@@ -1,0 +1,15 @@
+.homework-review h3,.homework-review [role=status]{display:flex;align-items:center;gap:.5rem}
+.detail-section.homework-review>h3{justify-content:flex-start;gap:8px}
+.assistant-notebook-pane>.detail-section.homework-review{margin-top:4px}
+.homework-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.homework-review .button{min-height:44px}
+.homework-list,.homework-coverage{margin:.65rem 0;padding-inline-start:1.25rem}
+.homework-list>li{margin-block:.7rem}
+.homework-status{display:inline-block;padding:.17rem .5rem;border:1px solid currentColor;border-radius:.5rem;font-size:.82rem}
+.homework-status.issue{font-weight:700}
+.homework-evidence{margin:.4rem 0;padding-inline-start:1.25rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.homework-notebook-entry{border:1px solid var(--line,#a4afbe);border-radius:16px;background:var(--card);padding:10px 14px;margin-top:10px}
+.homework-correction{border-top:1px solid var(--line,#a4afbe);padding-block:.65rem}
+.homework-notebook-entry summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:600}
+.homework-review .rich-answer{overflow-wrap:anywhere}
+.homework-review .katex-display{overflow-x:auto;overflow-y:hidden}

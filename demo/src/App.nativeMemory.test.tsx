@@ -43,7 +43,9 @@ describe('native navigation memory',()=>{
   });
   it('returns to the same classroom/player without fetching tracks again, and restores after restart',async()=>{
     const view=render(<App/>);
-    fireEvent.click(screen.getByRole('button',{name:/测试课程.*查看录播/}));
+    fireEvent.click(screen.getByRole('button',{name:'课程'}));
+    fireEvent.click(screen.getByRole('button',{name:/TEST.*测试课程/}));
+    fireEvent.click(screen.getByRole('button',{name:'录播与字幕'}));
     fireEvent.click(await screen.findByRole('button',{name:/测试课堂/}));
     await screen.findByText('原始课堂字幕');fireEvent.click(screen.getByRole('button',{name:'播放本堂课'}));
     await screen.findByRole('button',{name:'放大全屏'});
@@ -51,7 +53,7 @@ describe('native navigation memory',()=>{
     fireEvent.change(screen.getByRole('textbox',{name:'搜索字幕'}),{target:{value:'原始'}});
     fireEvent.click(screen.getByRole('button',{name:'课程'}));
     await waitFor(()=>expect(runtime.native).toHaveBeenCalledWith('playerControl',expect.objectContaining({action:'layout',visible:false})));
-    fireEvent.click(screen.getByRole('button',{name:'录播'}));
+    fireEvent.click(screen.getByRole('button',{name:'录播与字幕'}));
     expect((screen.getByRole('textbox',{name:'搜索字幕'}) as HTMLInputElement).value).toBe('原始');
     expect(screen.getByRole('button',{name:'放大全屏'})).toBeTruthy();expect(runtime.recordingTracks).toHaveBeenCalledTimes(1);
     view.unmount();render(<App/>);
@@ -62,6 +64,32 @@ describe('native navigation memory',()=>{
     const view=render(<App/>);fireEvent.click(screen.getByRole('button',{name:'我的'}));
     holder.live={...holder.live,account:{accountId:'student',identityId:'2'}};view.rerender(<App/>);
     expect(screen.getByRole('heading',{name:/学习总览/})).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:'录播'}));expect(screen.getByRole('button',{name:/测试课程.*查看录播/})).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'课程'}));expect(screen.getByRole('button',{name:/TEST.*测试课程/})).toBeTruthy();
+    expect(screen.queryByRole('button',{name:/查看录播/})).toBeNull();
   });
+});
+
+it('个人空间保持五项悬浮导航及完整作业总览，录播仅在课程详情可见',()=>{
+ localStorage.clear();holder.live.account={accountId:'@local',identityId:'local'};holder.live.courses=[];
+ const view=render(<App/>);
+ expect([...view.container.querySelectorAll('.mobile-float-nav>button strong')].map(n=>n.textContent)).toEqual(['总览','课程','砚思','工作区','我的']);
+ expect(view.container.querySelector('.yansi-web-rail')).toBeNull();
+ for(const text of ['作业控制面板','今日智能简报','作业时间线','我的待办','专注钟'])expect(screen.getByText(text)).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'课程'}));
+ expect(screen.queryByRole('button',{name:/录播/})).toBeNull();
+});
+
+it('总览小组件可编辑，工作区只展示任务，配置收在我的',()=>{
+ localStorage.clear();holder.live.account={accountId:'@local',identityId:'local'};holder.live.courses=[];
+ render(<App/>);
+ expect(screen.getByText('提交日历')).toBeTruthy();expect(screen.queryByText('Python 与工作区')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'编辑小组件'}));
+ fireEvent.click(screen.getByRole('button',{name:'下个截止'}));
+ fireEvent.click(screen.getByRole('button',{name:'完成'}));
+ expect(screen.getByText('下个截止')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'工作区'}));
+ expect(screen.queryByText('下载文件夹')).toBeNull();expect(screen.queryByText('砚思工作区')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:/已完成 0/}));expect(screen.getByText('暂无已完成的任务')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'我的'}));expect(screen.getByText('下载文件夹与工作区')).toBeTruthy();
+ expect(screen.getByText('设备间传输')).toBeTruthy();expect(screen.queryByText('生成发送码')).toBeNull();
 });

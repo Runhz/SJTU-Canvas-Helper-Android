@@ -1135,6 +1135,7 @@ async fn main() -> Result<()> {
             mobile::clear_session,
             mobile::canvas_request,
             mobile::ai_chat,
+            mobile::ai_title,
             mobile::cancel_ai,
             mobile::read_course_file,
             mobile::read_prepared_file,

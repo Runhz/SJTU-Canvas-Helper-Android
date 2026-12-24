@@ -1,6 +1,6 @@
 import {describe,it,expect,vi,afterEach} from 'vitest';
 import {act,cleanup,renderHook,waitFor} from '@testing-library/react';
-vi.mock('./runtime',()=>({NATIVE:true,savedSettings:vi.fn(),configure:vi.fn(),clearSession:vi.fn().mockResolvedValue(undefined),restoreSession:vi.fn().mockResolvedValue(undefined),settleAll:async(p:Promise<unknown>[])=>Promise.all(p.map(value=>value.then(value=>({status:"fulfilled",value}),reason=>({status:"rejected",reason})))),saveSettings:vi.fn().mockResolvedValue(undefined),api:vi.fn(),mapCourse:(v:Course)=>v,mapAssignment:(id:string,v:unknown)=>v,loadFiles:vi.fn(),refreshReminders:vi.fn().mockResolvedValue(undefined),native:vi.fn().mockResolvedValue({tasks:[]})}));
+vi.mock('./runtime',()=>({NATIVE:true,savedSettings:vi.fn(),configure:vi.fn(),clearSession:vi.fn().mockResolvedValue(undefined),restoreSession:vi.fn().mockResolvedValue(undefined),settleAll:async(p:Promise<unknown>[])=>Promise.all(p.map(value=>value.then(value=>({status:"fulfilled",value}),reason=>({status:"rejected",reason})))),saveSettings:vi.fn().mockResolvedValue(undefined),api:vi.fn(),mapCourse:(v:Course)=>v,mapAssignment:(id:string,v:unknown)=>v,applyLocalDueOverride:(v:unknown)=>v,loadFiles:vi.fn(),refreshReminders:vi.fn().mockResolvedValue(undefined),native:vi.fn().mockResolvedValue({tasks:[]}),rememberCourseScopes:vi.fn()}));
 import * as runtime from './runtime';
 import {useLiveCanvas} from './useLiveCanvas';
 import {mergeCourseFiles} from './courseCache';
@@ -67,7 +67,57 @@ describe('课程资料缓存',()=>{
     localStorage.setItem(`canvas-page-v1:${scope}`,'{}');localStorage.setItem(`canvas-resources-v2:${config.accountId}:${config.identityId}`,'{}');localStorage.setItem(`canvas-ai-presets-v1:${scope}`,'[]');localStorage.setItem(`canvas-chat-v1:${scope}:old`,'{}');
     const paneStateScope=`canvas-lecture-v1:${scope}:right`;await workspaceStore.writeWorkspaceSnapshot(`canvas-ui-v2:${config.accountId}:${config.identityId}`,{version:1,assignments:[]});await workspaceStore.writeWorkspaceRecord(scope,'conversation','old',{id:'old'});await workspaceStore.writeWorkspaceRecord(scope,'studyNote','note',{id:'note'});await workspaceStore.writeWorkspaceRecord(paneStateScope,'uiState','value',{selected:'old-recording'});
     const {result}=renderHook(()=>useLiveCanvas());await waitFor(()=>expect(result.current.account?.accountId).toBe(config.accountId));await act(async()=>{await result.current.logout()});
-    expect(result.current.account).toBeNull();expect(localStorage.getItem(`canvas-page-v1:${scope}`)).toBeNull();expect(localStorage.getItem(`canvas-resources-v2:${config.accountId}:${config.identityId}`)).toBeNull();expect(localStorage.getItem(`canvas-ai-presets-v1:${scope}`)).toBeNull();expect(localStorage.getItem(`canvas-chat-v1:${scope}:old`)).toBeNull();
+    expect(result.current.account?.accountId).toBe('@local');expect(result.current.account?.token).toBe('');expect(localStorage.getItem(`canvas-page-v1:${scope}`)).toBeNull();expect(localStorage.getItem(`canvas-resources-v2:${config.accountId}:${config.identityId}`)).toBeNull();expect(localStorage.getItem(`canvas-ai-presets-v1:${scope}`)).toBeNull();expect(localStorage.getItem(`canvas-chat-v1:${scope}:old`)).toBeNull();
     expect(await workspaceStore.readWorkspaceSnapshot(`canvas-ui-v2:${config.accountId}:${config.identityId}`)).toBeUndefined();expect(await workspaceStore.readWorkspaceRecord(scope,'conversation','old')).toBeUndefined();expect(await workspaceStore.readWorkspaceRecord(scope,'studyNote','note')).toBeUndefined();expect(await workspaceStore.readWorkspaceRecord(paneStateScope,'uiState','value')).toBeUndefined();
+  });
+  it('作业请求瞬时失败会自动重试一次，成功后不提示暂未更新',async()=>{
+    const now=Date.now(),currentCourse={...course,id:'11',term:{id:'current',name:'本学期',startAt:now-86400_000,endAt:now+86400_000}};
+    const config={accountId:'retry-fixture',identityId:'21',token:'not-real',cookie:'',modelKey:'',modelUrl:'',modelName:''};
+    vi.mocked(runtime.savedSettings).mockResolvedValue({currentId:config.accountId,accounts:[config]});
+    vi.mocked(runtime.api).mockImplementation(async(action:string)=>action==='courses'?[currentCourse]:[]);
+    const {result}=renderHook(()=>useLiveCanvas());await waitFor(()=>expect(result.current.state.syncedAt).toBeGreaterThan(0));
+    let assignmentCalls=0;
+    vi.mocked(runtime.api).mockImplementation(async(action:string)=>{
+      if(action==='courses')return [currentCourse];
+      if(action==='assignments'){assignmentCalls++;if(assignmentCalls===1)throw new Error('Canvas 响应超时，请检查网络后重试');return [{id:5,name:'作业一'}]}
+      return [];
+    });
+    await act(async()=>{await result.current.refresh(true)});
+    expect(assignmentCalls).toBe(2);
+    expect(result.current.error).toBe('');
+    expect(result.current.state.assignments).toHaveLength(1);
+  });
+  it('权限失败不重复请求，并在提示中保留具体原因',async()=>{
+    const now=Date.now(),currentCourse={...course,id:'12',term:{id:'current',name:'本学期',startAt:now-86400_000,endAt:now+86400_000}};
+    const config={accountId:'denied-fixture',identityId:'22',token:'not-real',cookie:'',modelKey:'',modelUrl:'',modelName:''};
+    vi.mocked(runtime.savedSettings).mockResolvedValue({currentId:config.accountId,accounts:[config]});
+    vi.mocked(runtime.api).mockImplementation(async(action:string)=>action==='courses'?[currentCourse]:[]);
+    const {result}=renderHook(()=>useLiveCanvas());await waitFor(()=>expect(result.current.state.syncedAt).toBeGreaterThan(0));
+    let assignmentCalls=0;
+    vi.mocked(runtime.api).mockImplementation(async(action:string)=>{
+      if(action==='courses')return [currentCourse];
+      if(action==='assignments'){assignmentCalls++;throw new Error('平台拒绝访问（403），这项资料可能没有访问权限')}
+      return [];
+    });
+    await act(async()=>{await result.current.refresh(true)});
+    expect(assignmentCalls).toBe(1);
+    expect(result.current.error).toContain('1 门课程暂未更新');
+    expect(result.current.error).toContain('403');
+  });
+  it('请求过频不立即重复请求，避免加重限流',async()=>{
+    const now=Date.now(),currentCourse={...course,id:'13',term:{id:'current',name:'本学期',startAt:now-86400_000,endAt:now+86400_000}};
+    const config={accountId:'rate-limit-fixture',identityId:'23',token:'not-real',cookie:'',modelKey:'',modelUrl:'',modelName:''};
+    vi.mocked(runtime.savedSettings).mockResolvedValue({currentId:config.accountId,accounts:[config]});
+    vi.mocked(runtime.api).mockImplementation(async(action:string)=>action==='courses'?[currentCourse]:[]);
+    const {result}=renderHook(()=>useLiveCanvas());await waitFor(()=>expect(result.current.state.syncedAt).toBeGreaterThan(0));
+    let assignmentCalls=0;
+    vi.mocked(runtime.api).mockImplementation(async(action:string)=>{
+      if(action==='courses')return [currentCourse];
+      if(action==='assignments'){assignmentCalls++;throw new Error('请求过于频繁（429）')}
+      return [];
+    });
+    await act(async()=>{await result.current.refresh(true)});
+    expect(assignmentCalls).toBe(1);
+    expect(result.current.error).toContain('429');
   });
 });

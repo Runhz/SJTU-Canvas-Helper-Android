@@ -1,0 +1,210 @@
+@keyframes yansi-native-strip-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes yansi-native-tool-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes yansi-native-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes yansi-native-pill-rise {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+html.yansi-native .study-quote,
+
+html.yansi-native .chat-error-bar,
+
+html.yansi-native .yansi-pending-ctx,
+
+html.yansi-native .compose-attachment{
+  animation: yansi-native-strip-in 160ms cubic-bezier(.22,1,.36,1) both;
+}
+
+html.yansi-native .agent-composer-shell{
+  transition: margin .18s ease, padding .18s ease;
+}
+
+html.yansi-native .compose-attachment{
+  min-height: 40px;
+}
+
+html.yansi-native .chat-context-button,
+
+html.yansi-native .chat-speed{
+  transition: visibility .2s ease, opacity .2s ease, background-color .18s ease;
+}
+
+html.yansi-native .chat-context-button small{
+  display: inline-block;
+  min-width: 2.4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  transition: opacity .2s ease;
+}
+
+html.yansi-native .chat-context-button small.is-limit-pending{
+  opacity: .65;
+  min-width: 2.5em;
+}
+
+html.yansi-native .chat-metrics{
+  animation: yansi-native-fade-in 160ms cubic-bezier(.22,1,.36,1) both;
+  transition: background-color .18s ease;
+}
+
+html.yansi-native .answer-footer.answer-icon-bar{
+  transition: opacity .2s ease, visibility .2s ease;
+}
+
+html.yansi-native .scroll-bottom-slot{
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 0;
+  flex: none;
+  z-index: 20;
+  pointer-events: none;
+}
+
+html.yansi-native .scroll-bottom-slot .scroll-bottom-pill{
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 12px;
+  transform: translateX(-50%);
+  margin: 0 !important;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px rgba(38, 28, 20, 0.12);
+  pointer-events: auto;
+  animation: yansi-native-pill-rise 180ms cubic-bezier(.22,1,.36,1) both;
+}
+
+html.yansi-native .agent-topbar{
+  justify-content: space-between;
+}
+
+html.yansi-native .agent-topbar-title.native-topbar-title{
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  overflow: hidden;
+}
+
+html.yansi-native .native-tasks-icon-btn{
+  position: relative;
+}
+
+html.yansi-native .topbar-icon-badge{
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--accent, #b63d2b);
+  color: #fff;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+html.yansi-native .native-topbar-title-text{
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: yansi-native-fade-in 160ms ease both;
+}
+
+html.yansi-native .agent-welcome-hero{
+  pointer-events: auto;
+}
+
+html.yansi-native.yansi-ai-window-closing .study-chat-dock,
+
+html.yansi-native.yansi-ai-window-closing .modal-overlay.study-ai-overlay{
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 150ms ease !important;
+}
+
+html.yansi-native .chat-message .call-inspector,
+
+html.yansi-native .chat-live-tail-slot .call-inspector{
+  animation: yansi-native-tool-in 200ms cubic-bezier(.22,1,.36,1) both;
+}
+
+html.yansi-native .agent-approval-card{
+  min-height: 96px;
+  transition: opacity 180ms ease, background-color 180ms ease, border-color 180ms ease, min-height 180ms ease;
+}
+
+html.yansi-native .agent-approval-card.resolved{
+  min-height: 64px;
+  opacity: .92;
+}
+
+html.yansi-native .interactive-artifact-stage{
+  position: relative;
+}
+
+html.yansi-native .interactive-artifact iframe{
+  transition: opacity .2s ease;
+}
+
+html.yansi-native .interactive-artifact.is-artifact-updating iframe{
+  opacity: .94;
+}
+
+html.yansi-native .interactive-artifact-updating{
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(36, 30, 26, .72);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+html.yansi-native .interactive-artifact-updating.is-visible{
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.yansi-native .call-inspector,
+
+  html.yansi-native .study-quote,
+
+  html.yansi-native .chat-error-bar,
+
+  html.yansi-native .yansi-pending-ctx,
+
+  html.yansi-native .compose-attachment,
+
+  html.yansi-native .scroll-bottom-slot .scroll-bottom-pill,
+
+  html.yansi-native .chat-metrics{
+    animation: none !important;
+  }
+}

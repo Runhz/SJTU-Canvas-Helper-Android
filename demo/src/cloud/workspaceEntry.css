@@ -1,0 +1,21 @@
+.yansi-workspace-entry {
+  min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
+  padding: 24px; background: #f7f3ee; color: #2b2825;
+}
+.yansi-workspace-entry-panel { width: min(100%, 530px); display: grid; gap: 15px; }
+.yansi-workspace-entry-panel > h1 { margin: 0; font-size: clamp(24px, 5vw, 38px); line-height: 1.2; }
+.yansi-workspace-entry-panel small { font-size: .88em; color: #615951; }
+.yansi-workspace-entry-options { display: grid; gap: 10px; }
+.yansi-workspace-entry-options button {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; align-items: center; gap: 12px;
+  text-align: start; background: #fffcf8; border: 1px solid #d5c9bd; border-radius: 13px; padding: 12px 14px;
+}
+.yansi-workspace-entry-options button:hover, .yansi-workspace-entry-options button:focus-visible { border-color: #a55d44; }
+.yansi-workspace-entry-options button > span { display: grid; gap: 3px; }
+.yansi-workspace-entry-options button > svg { color: #a24f37; }
+@media (prefers-color-scheme: dark) {
+  .yansi-workspace-entry { background: #221e1b; color: #eee6de; }
+  .yansi-workspace-entry-panel small { color: #cfc0b2; }
+  .yansi-workspace-entry-options button { background: #2c2521; border-color: #5a4840; }
+  .yansi-workspace-entry-options button > svg { color: #dda184; }
+}

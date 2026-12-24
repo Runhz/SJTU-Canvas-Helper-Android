@@ -1,7 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { createAssignments, sortAssignments, statusOf, submitDemo, reminderCandidates, DEFAULT_REMINDERS, HOUR, downloadProgress, countdown } from './domain';
+import { assignmentDayKey, assignmentDueAt, createAssignments, formatDate, sortAssignments, statusOf, submitDemo, reminderCandidates, DEFAULT_REMINDERS, HOUR, downloadProgress, countdown } from './domain';
+import { unifiedTodos } from './todoModel';
 const now = Date.parse('2026-10-15T08:00:00+08:00');
 describe('作业控制面板', () => {
+  it('keeps January deadlines in their actual year and normalizes legacy epoch seconds', () => {
+    const deadline=Date.parse('2027-01-10T23:59:00+08:00');
+    const december=Date.parse('2026-12-09T22:00:00+08:00');
+    const upcoming={...createAssignments(december)[0],dueAt:assignmentDueAt(deadline/1000)};
+    expect(statusOf(upcoming,december).text).toBe('待提交');
+    expect(formatDate(upcoming.dueAt)).toContain('2027');
+    expect(assignmentDayKey(upcoming.dueAt)).not.toBe(assignmentDayKey(Date.parse('2026-01-10T23:59:00+08:00')));
+  });
   it('按截止日期升序，且不修改原始数组', () => {
     const items = createAssignments(now), original = items.map(a=>a.id);
     const sorted = sortAssignments(items);
@@ -19,6 +28,18 @@ describe('作业控制面板', () => {
     expect(statusOf(a,now).text).toBe('已逾期');
     expect(countdown(now+1,now)).toBe('还剩 1 分钟');
     expect(countdown(now-2*HOUR,now)).toBe('已逾期 2 小时 0 分钟');
+  });
+  it('截止待核对与未设截止日期不判逾期', () => {
+    const base = createAssignments(now)[0];
+    const uncertain = {...base, dueAt: now - 2 * HOUR, deadlineUncertain: true};
+    expect(statusOf(uncertain, now)).toEqual({ text: '截止待核对', tone: 'amber' });
+    expect(unifiedTodos([uncertain], [], now)[0].state).toBe('open');
+    for (const dueAt of [0, -1000, 1e15]) {
+      expect(statusOf({...base, dueAt}, now).text).toBe('待提交');
+      expect(countdown(dueAt, now)).toBe('未设截止日期');
+      expect(unifiedTodos([{...base, dueAt}], [], now)).toEqual([]);
+    }
+    expect(reminderCandidates([uncertain], DEFAULT_REMINDERS, now + 10 * HOUR, new Set())).toEqual([]);
   });
   it('必须选择附件；普通提交与迟交分别记录', () => {
     const items=createAssignments(now);

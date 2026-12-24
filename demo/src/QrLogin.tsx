@@ -22,7 +22,8 @@ export function QrLogin({acceptCookie,openOfficial,notify,onDone}:{acceptCookie:
     finally{verifying.current=false;if(ticket===generation.current)setBusy(false);}
   }
   async function begin(){
-    const ticket=++generation.current;const old=uuid.current;uuid.current='';socket.current?.close();paused.current=false;finished.current=false;setSaved(false);setBusy(false);setUrl('');setError('');setMessage('正在获取 jAccount 二维码…');
+    const ticket=++generation.current;const old=uuid.current;uuid.current='';socket.current?.close();paused.current=false;finished.current=false;setSaved(false);setBusy(false);setError('');setMessage('正在获取 jAccount 二维码…');
+    if(!url)setUrl('');
     if(payloadTimeout.current)clearTimeout(payloadTimeout.current);
     try{
       if(old)await runtime.invokeCancelQr(old);
@@ -57,8 +58,11 @@ export function QrLogin({acceptCookie,openOfficial,notify,onDone}:{acceptCookie:
   }
   async function openHere(){if(!url)return;setBusy(true);paused.current=true;setError('');try{await callbacks.current.openOfficial(url);finished.current=true;socket.current?.close();callbacks.current.notify('本机认证已通过官方接口验证');callbacks.current.onDone();}catch(e){setError(String(e));}finally{setBusy(false);}}
   return <div className="qr-login">
-    <div className="qr-art">{url?<QRCodeCanvas ref={canvas} value={url} size={256} level="M" marginSize={4}/>:<LoaderCircle size={32} className="spin"/>}</div>
-    <p className="qr-state">{busy?<LoaderCircle size={14} className="spin"/>:<CheckCircle2 size={14}/>} {message}</p>
+    <div className="qr-art" style={{position:'relative',width:256,height:256,margin:'0 auto',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      {url?<QRCodeCanvas ref={canvas} value={url} size={256} level="M" marginSize={4} style={{opacity:message==='正在获取 jAccount 二维码…'&&!busy&&!error?0.45:1,transition:'opacity .18s ease'}}/>:<LoaderCircle size={32} className="spin"/>}
+      {url&&message==='正在获取 jAccount 二维码…'&&!busy&&!error&&<LoaderCircle size={30} className="spin" style={{position:'absolute'}}/>}
+    </div>
+    <p className="qr-state" style={{minHeight:24}}>{busy?<LoaderCircle size={14} className="spin"/>:<CheckCircle2 size={14}/>} {message}</p>
     <p className="paragraph">和 Windows 版使用同一套 jAccount 扫码认证。<br/>同一台手机：保存二维码 → 打开微信 → 扫一扫 → 相册 → 识别并确认 → 返回本应用。</p>
     {error&&<div className="notice amber" role="alert">{error}</div>}
     <div className="button-row"><button className="button primary" disabled={!url||busy} onClick={save}><ArrowDownToLine size={16}/>保存二维码到相册</button><button className="button secondary" disabled={!saved||busy} onClick={()=>void runtime.native('openWeChat').catch(e=>setError(String(e)))}>打开微信</button></div>

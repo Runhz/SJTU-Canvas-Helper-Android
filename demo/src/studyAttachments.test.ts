@@ -28,3 +28,9 @@ describe('study attachment selection',()=>{
     await expect(apiPayload([image,{...image,key:'second'}],{mode:'agent',args:{}},'demo')).rejects.toThrow('分开提问');
   });
 });
+
+it('keeps opaque web references when preparing a local file',async()=>{
+  const input={mode:'file' as const,args:{file:{id:'up_123456789a'},courseId:'personal'}};
+  const payload=await apiPayload(seedSources('课程.pdf',input),input,'web:real:test');
+  expect(payload.args.file).toMatchObject({id:'up_123456789a'});
+});

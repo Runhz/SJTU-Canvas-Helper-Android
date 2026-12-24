@@ -1,0 +1,492 @@
+/*
+ * YanSi native Android motion & micro-polish overrides.
+ * Every selector is scoped to html.yansi-native (root + body portals) or
+ * .native-runtime (inline native pages). The web app never sets these classes.
+ */
+
+html.yansi-native {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==========================================================================
+ * 1. Motion owns dialog & toast animation — stop legacy CSS keyframe `both`
+ *    fill-modes from overriding Motion's inline opacity / transform values.
+ * ========================================================================== */
+html.yansi-native .modal-overlay,
+html.yansi-native .modal-overlay .modal,
+html.yansi-native .modal-overlay .modal.fullscreen,
+html.yansi-native .modal-overlay.fullscreen-overlay > .modal,
+html.yansi-native .modal-overlay.study-ai-overlay > .modal,
+html.yansi-native .modal-overlay.resizable-chat > .modal,
+html.yansi-native .modal-overlay.mobile-choice-overlay > .modal {
+  animation: none !important;
+}
+
+/* Modal header layout */
+html.yansi-native .modal-header {
+  align-items: center;
+}
+html.yansi-native .modal-header-text {
+  flex: 1;
+  min-width: 0;
+}
+html.yansi-native .modal-header-text h2 {
+  overflow-wrap: anywhere;
+}
+html.yansi-native .modal-back-button {
+  flex: none;
+  margin-inline-end: -4px;
+}
+html.yansi-native .modal-close-button {
+  flex: none;
+}
+
+/* Toast: remove expandReveal `both` lock and keep horizontal centering. */
+html.yansi-native .toast {
+  animation: none !important;
+  transition: opacity 0.18s ease !important;
+  left: 50%;
+  transform: translateX(-50%) !important;
+}
+
+/* Undo capsule sits in its own floating pill and never fights toast width. */
+html.yansi-native .native-undo-capsule {
+  position: fixed;
+  left: 50%;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) !important;
+  z-index: 125;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card, #fffdfb) 94%, transparent);
+  color: var(--text, #2d2722);
+  border: 1px solid var(--accent-line, rgba(196, 112, 80, 0.28));
+  box-shadow: 0 8px 24px rgba(35, 26, 20, 0.14);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+html.yansi-native .native-undo-capsule .undo-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 4px;
+}
+html.yansi-native .native-undo-capsule .undo-dismiss {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+/* When a dialog is open, keep toast/undo above the dimmed overlay without blocking buttons. */
+html.yansi-native body:has(.modal-overlay:not([data-exiting="true"])) .toast {
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  bottom: auto !important;
+  z-index: 320 !important;
+}
+html.yansi-native body:has(.modal-overlay:not([data-exiting="true"])) .native-undo-capsule {
+  bottom: auto;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  z-index: 321;
+}
+/* bottom-error-bar yields upward smoothly when a toast is visible. */
+html.yansi-native .bottom-error-bar {
+  transition: transform 0.2s ease, opacity 0.2s ease !important;
+}
+html.yansi-native body:has(.toast) .bottom-error-bar {
+  transform: translateY(-54px);
+}
+
+/* ==========================================================================
+ * 2. Remove staggered card re-entry flash; press feedback stays local
+ * ========================================================================== */
+html.yansi-native .course-grid > .item-shell,
+html.yansi-native .assignment-list > .item-shell,
+html.yansi-native .recording-course-grid > .recording-course-card,
+html.yansi-native .download-card,
+html.yansi-native .assistant-conversation,
+html.yansi-native .schedule-event {
+  animation: none !important;
+}
+html.yansi-native .recording-course-card,
+html.yansi-native .download-card {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+html.yansi-native .recording-course-card:active,
+html.yansi-native .download-card:active {
+  transform: scale(0.985);
+}
+/* Plain HTML buttons without Motion whileTap get a gentle spring response. */
+html.yansi-native button:not(.m-button):active {
+  transition-duration: 0.12s;
+}
+
+/* Drill / page containers: use pure opacity so Motion layoutId never fights CSS transform. */
+html.yansi-native .native-runtime .motion-view,
+html.yansi-native .native-runtime .drill-view,
+html.yansi-native .native-runtime .yansi-motion-drill,
+html.yansi-native .native-runtime .yansi-morph-list,
+html.yansi-native .native-runtime .recordings-drill,
+html.yansi-native .native-runtime .recordings-player-stage,
+html.yansi-native .native-runtime .ms-recording-enter,
+html.yansi-native .native-runtime .learning-layout {
+  animation: yansiNativeSoftFade 0.2s cubic-bezier(0.22, 1, 0.36, 1) 1 !important;
+}
+@keyframes yansiNativeSoftFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Keep shared-element pill free from competing CSS keyframe transform. */
+html.yansi-native .yansi-slide-pill {
+  animation: none !important;
+}
+html.yansi-native .yansi-tab-ink-line {
+  animation: none !important;
+}
+
+/* Split-pane entrance targets the actual panes (left & right), never the handle bar. */
+html.yansi-native .workspace-pad.split .workspace-pane:nth-child(2),
+html.yansi-native .workspace-pad.split .workspace-pane:nth-child(3),
+html.yansi-native .workspace-pad .workspace-pane {
+  animation: none !important;
+}
+html.yansi-native .workspace-pad.split .workspace-pane {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
+}
+html.yansi-native .workspace-bottom-dock nav > button[aria-current="page"] {
+  background: transparent !important;
+}
+html.yansi-native .agent-composer-shell {
+  transition: margin-bottom 0.2s ease, bottom 0.2s ease;
+}
+html.yansi-native .workspace-split-handle-wrap > .split-handle-dots {
+  transition: opacity 0.16s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+html.yansi-native .split-handle-capsule.is-open.is-closing {
+  opacity: 0 !important;
+  transform: translate(-50%, -50%) scaleX(0.42) scaleY(0.9) !important;
+  pointer-events: none !important;
+  transition: opacity 0.15s ease, transform 0.15s cubic-bezier(0.4, 0, 1, 1) !important;
+  animation: none !important;
+}
+
+/* ==========================================================================
+ * 3. Menus, popovers, details & dropdowns
+ * ========================================================================== */
+html.yansi-native .native-runtime .agent-composer-shell .agent-pill-popover {
+  /* Allow Motion popover entrance & exit to control opacity/transform. */
+}
+html.yansi-native .native-runtime .ms-tools-pop,
+html.yansi-native .native-runtime .ms-chat-more {
+  transform-origin: bottom center;
+}
+
+/* Disable expandReveal on Motion-managed popovers & drawers so exit animations never flash. */
+html.yansi-native .answer-more-popover,
+html.yansi-native .chat-more-popover,
+html.yansi-native .yansi-topbar-mode-menu,
+html.yansi-native .composer-slash-popover,
+html.yansi-native .timeline-filter-drawer,
+html.yansi-native .agent-pill-popover {
+  animation: none !important;
+}
+
+/* Disable expandReveal on details children — JS toggle height animation handles smoothness. */
+html.yansi-native details[open] > :not(summary) {
+  animation: none !important;
+}
+html.yansi-native .calendar-strip,
+html.yansi-native .overdue-notice {
+  animation: yansiNativeSoftFade 0.18s ease-out 1 !important;
+}
+
+/* Touch devices: prevent sticky :hover states from lingering after tap. */
+@media (hover: none) {
+  html.yansi-native .native-runtime button:hover,
+  html.yansi-native .native-runtime .course-card:hover,
+  html.yansi-native .native-runtime .assignment-card:hover,
+  html.yansi-native .native-runtime .recording-course-card:hover {
+    box-shadow: none;
+  }
+}
+
+/* Course top tabs: horizontal fade cue on the right edge & no scrollbar jump. */
+html.yansi-native .native-scroll-tabs {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+}
+html.yansi-native .native-scroll-tabs::-webkit-scrollbar {
+  display: none;
+}
+html.yansi-native .native-scroll-tabs > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Course file tools: compact in-place confirm & non-displacing refresh */
+html.yansi-native .file-refresh-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+html.yansi-native .bulk-download-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 92px;
+  justify-content: flex-end;
+  transition: min-width 0.18s ease;
+}
+html.yansi-native .bulk-download-slot.is-confirming {
+  min-width: 118px;
+}
+html.yansi-native .bulk-cancel-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+html.yansi-native .course-file-preview .course-preview-more[open] {
+  display: block !important;
+}
+html.yansi-native .course-file-preview .course-preview-more > summary {
+  list-style: none;
+}
+html.yansi-native .course-file-preview .course-preview-more > summary::-webkit-details-marker {
+  display: none;
+}
+html.yansi-native .course-file-preview .course-preview-more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 36;
+  min-width: 176px;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line, rgba(120, 108, 96, 0.18));
+  background: var(--card, #fffdfb);
+  box-shadow: 0 14px 34px rgba(45, 34, 26, 0.16);
+  animation: yansiNmMenuIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+html.yansi-native .course-file-preview .course-preview-more-menu > button {
+  justify-content: flex-start;
+  width: 100%;
+  white-space: nowrap;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+@keyframes yansiNmMenuIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Course preview page stage never collapses to 0 height while next image loads. */
+html.yansi-native .course-canvas-sheet {
+  min-height: 220px;
+}
+html.yansi-native .course-canvas-sheet .course-page-image {
+  min-height: 220px;
+  object-fit: contain;
+  transition: opacity 0.2s ease;
+}
+html.yansi-native .course-canvas-sheet .course-canvas-preload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Skeleton blocks used in Suspense fallbacks */
+html.yansi-native .skeleton-block {
+  width: 100%;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(140, 126, 112, 0.07) 25%, rgba(140, 126, 112, 0.13) 50%, rgba(140, 126, 112, 0.07) 75%);
+  background-size: 200% 100%;
+  animation: yansiNativeSkeleton 1.4s ease-in-out infinite !important;
+}
+html.yansi-native .assignment-skeleton-list {
+  display: grid;
+  gap: 12px;
+}
+html.yansi-native .assignment-skeleton-card {
+  padding: 16px 17px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: grid;
+  gap: 10px;
+  animation: yansiNativeSoftFade 0.2s ease-out 1;
+}
+html.yansi-native .assignment-skeleton-card > i,
+html.yansi-native .assignment-skeleton-card > b,
+html.yansi-native .assignment-skeleton-card > span {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface-soft, rgba(140, 126, 112, 0.1));
+}
+html.yansi-native .assignment-skeleton-card > i { width: 34%; }
+html.yansi-native .assignment-skeleton-card > b { width: 78%; height: 16px; }
+html.yansi-native .assignment-skeleton-card > span { width: 56%; }
+@keyframes yansiNativeSkeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 3D crane fallback poster shares exact stage dimensions */
+html.yansi-native .app-shell .overview-main .crane-fallback-poster {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html.yansi-native .crane-fallback-poster > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.95;
+}
+
+/* Download progress bars update smoothly */
+html.yansi-native .download-progress > i {
+  transition: width 1.2s linear !important;
+}
+
+/* AI answer & rich content additions */
+html.yansi-native .rich-inline-img-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 112px;
+  margin: 8px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-soft, rgba(128, 116, 104, 0.07));
+}
+html.yansi-native .rich-inline-img-slot .rich-inline-img {
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+html.yansi-native .rich-inline-img-slot.is-loaded {
+  background: transparent;
+  min-height: 0;
+}
+html.yansi-native .rich-inline-img-slot.is-loaded .rich-inline-img {
+  opacity: 1;
+}
+html.yansi-native .rich-inline-img-fallback {
+  padding: 18px 14px;
+  font-size: 12px;
+  color: var(--muted, #8c8178);
+}
+html.yansi-native .file-citation-link {
+  display: inline;
+  padding: 0 2px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Floating chat progress capsule with breathing dot while answering */
+html.yansi-native .chat-progress-pill {
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(45, 34, 26, 0.14) !important;
+}
+html.yansi-native .chat-progress-pill.is-busy {
+  background: var(--card, #fffdfb) !important;
+  color: var(--accent) !important;
+}
+html.yansi-native .chat-progress-pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: yansiNativePulse 1.2s ease-in-out infinite;
+}
+@keyframes yansiNativePulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* Download empty state avoids oversized 14vh margins on phones */
+html.yansi-native .native-runtime .ms-download-empty {
+  margin-block: 20px !important;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+/* Restrained spacing/radius micro-consistency (native only) */
+html.yansi-native .native-runtime .settings-group > button,
+html.yansi-native .native-runtime .settings-group > .m-button {
+  border-radius: 14px;
+}
+html.yansi-native .native-runtime .profile-card {
+  gap: 12px;
+}
+html.yansi-native .native-runtime input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),
+html.yansi-native .native-runtime select {
+  border-radius: 12px;
+}
+
+/* Reduce-motion preference on WebView must never freeze app motion:
+   App-level MotionConfig uses reducedMotion="never" on NATIVE; restore key CSS transitions too. */
+@media (prefers-reduced-motion: reduce) {
+  html.yansi-native .modal-overlay,
+  html.yansi-native .modal-overlay .modal,
+  html.yansi-native .toast,
+  html.yansi-native button,
+  html.yansi-native .assignment-card,
+  html.yansi-native .course-card,
+  html.yansi-native .recording-course-card,
+  html.yansi-native .download-card,
+  html.yansi-native .item-shell,
+  html.yansi-native .bottom-nav > button,
+  html.yansi-native .segmented > button {
+    transition-duration: 0.18s !important;
+    transition-property: opacity, background-color, border-color, color, transform !important;
+  }
+  html.yansi-native .yansi-thinking-dot,
+  html.yansi-native .chat-progress-pulse {
+    animation-duration: 1.4s !important;
+  }
+}

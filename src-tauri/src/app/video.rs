@@ -134,7 +134,8 @@ impl App {
 
     pub async fn download_subtitle(&self, canvas_course_id: i64, save_path: &str) -> Result<()> {
         let res = self.client.get_subtitle(canvas_course_id).await?;
-        let sub_title = self.client.convert_to_srt(&res.before_assembly_list)?;
+        let lines = crate::client::video::select_subtitles(res, true);
+        let sub_title = self.client.convert_to_srt(&lines)?;
         fs::write(save_path, sub_title)?;
         Ok(())
     }

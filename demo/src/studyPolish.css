@@ -23,22 +23,41 @@
 .subtitle-selection-bar > .text-button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; }
 .subtitle-selection-bar .button { margin-left: auto; min-height: 38px; padding: 8px 11px; font-size: 12px; border-radius: 10px; }
 .subtitle-context-note { display: block; margin: 10px 3px; line-height: 1.7; color: var(--muted); }
-.slide-deck { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); }
-.slide-deck-toolbar { display: flex; align-items: center; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); }
-.slide-deck-toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; min-height: 36px; padding: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 12px; }
-.slide-deck-toolbar > span { min-width: 48px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
-.slide-deck-toolbar small { color: var(--muted); font-size: 11px; }
-.slide-deck-toolbar > i { flex: 1; }
-.slide-deck-toolbar .slide-deck-ask { color: var(--accent); background: var(--accent-soft); padding-inline: 11px; }
-.slide-deck-pages { height: 360px; height: 44vh; min-height: 240px; max-height: 520px; height: clamp(240px, 44dvh, 520px); overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; touch-action: pan-y; scrollbar-width: thin; }
-.slide-deck-page { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #fff; }
+.slide-deck { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); display: flex; flex-direction: column; }
+.slide-deck-pages { position: relative; aspect-ratio: 16 / 10; height: auto; min-height: 220px; max-height: min(62dvh, 560px); overflow: hidden; touch-action: pan-y; background: var(--surface-soft); }
+.slide-deck-page { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden; background: #fff; }
 .slide-deck-page img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
+.slide-deck-float-top { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.slide-deck-badge, .slide-deck-float-tools { pointer-events: auto; display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 9px; border-radius: 999px; background: rgba(24, 22, 20, .64); color: #f6f3ee; backdrop-filter: blur(8px); font-size: 11.5px; font-weight: 550; font-variant-numeric: tabular-nums; box-shadow: 0 3px 10px rgba(0, 0, 0, .18); }
+.slide-deck-float-tools { padding: 2px 4px; gap: 2px; }
+.slide-deck-float-tools button { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: #f6f3ee; font-size: 11px; font-variant-numeric: tabular-nums; }
+.slide-deck-float-tools button:hover:not(:disabled), .slide-deck-float-tools button:active:not(:disabled) { background: rgba(255, 255, 255, .18); }
+.slide-deck-float-tools button:disabled { opacity: .4; }
+.slide-deck-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--line); background: var(--card); min-height: 44px; }
+.slide-deck-pager { display: inline-flex; align-items: center; gap: 6px; }
+.slide-deck-pager button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--text); }
+.slide-deck-pager button:disabled { opacity: .42; }
+.slide-deck-gesture-hint { font-size: 11px; color: var(--subtle); white-space: nowrap; }
+.slide-deck-footer .slide-deck-ask { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+.slide-deck-footer .slide-deck-ask:disabled { opacity: .45; }
 .slide-deck-empty { display: grid; justify-items: center; gap: 14px; color: var(--muted); font-size: 13px; }
-.slide-position { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; font-size: 11px; color: var(--muted); }
-.slide-position .button { min-height: 36px; padding: 6px 10px; font-size: 11px; }
+.slide-position { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 4px; font-size: 11px; color: var(--muted); }
+.slide-position .button { min-height: 34px; padding: 6px 10px; font-size: 11px; }
 .modal.fullscreen > .slide-deck-full { display: flex; flex: 1; flex-direction: column; min-height: 0; border: 0; border-radius: 0; }
-.slide-deck-full .slide-deck-pages { flex: 1; min-height: 0; height: auto; max-height: none; }
-.slide-deck-full .slide-deck-toolbar { flex: none; }
+.slide-deck-full .slide-deck-pages { flex: 1; min-height: 0; height: auto; max-height: none; aspect-ratio: auto; }
+.slide-deck-full .slide-deck-footer { flex: none; }
+.subtitle-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.subtitle-header-row > .choice-trigger { flex: 1 1 160px; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.subtitle-header-row > .choice-trigger > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.subtitle-header-row .subtitle-tools { margin: 0; flex: none; }
+.code-block-card { margin: 10px 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface-soft); }
+.code-block-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 11px; border-bottom: 1px solid var(--line); background: var(--card); font-size: 11px; color: var(--muted); }
+.code-block-lang { font-family: ui-monospace, monospace; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.code-block-copy { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); color: var(--text); font-size: 11px; font-weight: 500; }
+.code-block-copy.is-copied { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+.code-block-card > pre { margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: 11px 12px !important; overflow-x: auto; background: transparent !important; }
+.rich-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0; border: 1px solid var(--line); border-radius: 12px; }
+.rich-table-wrap > table { display: table !important; width: 100% !important; min-width: 100%; margin: 0 !important; overflow: visible !important; border-collapse: collapse; }
 .profile-avatar { position: relative; width: 64px; height: 64px; min-width:64px; min-height:64px; padding:0; appearance:none; -webkit-appearance:none; line-height:0; border-radius: 50%; flex: 0 0 64px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--line); }
 .profile-avatar > img { display:block; width: 100%; height: 100%; min-width:0; object-fit: cover; border-radius: 50%; }
 .profile-avatar > span { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--card); border-radius: 50%; background: var(--accent-solid,var(--accent)); color: white; }
@@ -103,7 +122,7 @@
 }
 @media (max-height: 500px) {
   .subtitle-scroll { max-height: 52dvh; }
-  .slide-deck-pages { height: max(160px, 56dvh); }
+  .slide-deck-pages { max-height: 56dvh; min-height: 0; }
   .completion-summary { gap: 8px; }
   .completion-seal { width: 64px; height: 64px; }
   .completion-summary h2 { font-size: 22px; }

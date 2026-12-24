@@ -1,0 +1,99 @@
+/* 5 x 6 pose atlas. Step between drawings without interpolating across cells. */
+.companion-sprite {
+  display:inline-block;
+  flex:none;
+  background-size:500% 600%;
+  background-repeat:no-repeat;
+  background-position:0 0;
+  pointer-events:none;
+}
+:root .yansi-dot-pet-btn[data-mascot] {
+  border:none;
+  background:none;
+  box-shadow:none;
+  backdrop-filter:none;
+  overflow:visible;
+  isolation:isolate;
+}
+.yansi-dot-pet-btn[data-mascot]::before {display:none}
+.yansi-dot-pet-btn[data-mascot]::after {
+  content:""; position:absolute; left:24%; right:24%; bottom:1%; height:9%;
+  border-radius:50%; background:#70371935; filter:blur(2px); z-index:-1;
+}
+.yansi-dot-pet-btn[data-mascot] > .companion-sprite {
+  width:105% !important; height:105% !important;
+  filter:drop-shadow(0 2px 2px #6c391a24);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .is-animated[data-mascot]:not([data-action]) .companion-sprite { animation:companion-frame-idle 3420ms steps(1) infinite }
+  .is-animated[data-mascot][data-action="think"] .companion-sprite { animation:companion-frame-think 2890ms steps(1) infinite }
+  .is-animated[data-mascot][data-action="search"] .companion-sprite { animation:companion-frame-search 1890ms steps(1) infinite }
+  .is-animated[data-mascot][data-action="write"] .companion-sprite { animation:companion-frame-write 1990ms steps(1) infinite }
+  .is-animated[data-mascot][data-action="cheer"] .companion-sprite { animation:companion-frame-cheer 1180ms steps(1) 2 forwards }
+  .is-animated[data-mascot][data-action="oops"] .companion-sprite { animation:companion-frame-oops 2080ms steps(1) 1 forwards }
+  [data-mascot][data-action="cheer"]::after {animation:companion-frame-shadow 1180ms ease-in-out 2}
+}
+@keyframes companion-frame-shadow {0%,36%,85%,100% {opacity:1} 54%,72% {opacity:.25}}
+@keyframes companion-frame-idle {
+  0% {background-position:0% 0%}
+  90.64% {background-position:25% 0%}
+  91.81% {background-position:50% 0%}
+  92.98% {background-position:75% 0%}
+  94.15% {background-position:100% 0%}
+  96.49% {background-position:75% 0%}
+  97.66% {background-position:50% 0%}
+  98.83% {background-position:25% 0%}
+  100% {background-position:0% 0%}
+}
+@keyframes companion-frame-think {
+  0% {background-position:0% 20%}
+  19.03% {background-position:25% 20%}
+  23.53% {background-position:50% 20%}
+  28.03% {background-position:75% 20%}
+  33.56% {background-position:100% 20%}
+  85.47% {background-position:75% 20%}
+  91% {background-position:50% 20%}
+  95.5% {background-position:25% 20%}
+  100% {background-position:0% 20%}
+}
+@keyframes companion-frame-search {
+  0% {background-position:0% 40%}
+  19.58% {background-position:25% 40%}
+  25.4% {background-position:50% 40%}
+  31.75% {background-position:75% 40%}
+  39.15% {background-position:100% 40%}
+  80.42% {background-position:75% 40%}
+  87.83% {background-position:50% 40%}
+  94.18% {background-position:25% 40%}
+  100% {background-position:0% 40%}
+}
+@keyframes companion-frame-write {
+  0% {background-position:0% 60%}
+  43.22% {background-position:25% 60%}
+  51.26% {background-position:50% 60%}
+  57.79% {background-position:75% 60%}
+  64.82% {background-position:100% 60%}
+  100% {background-position:0% 60%}
+}
+@keyframes companion-frame-cheer {
+  0% {background-position:0% 80%}
+  19.49% {background-position:25% 80%}
+  30.51% {background-position:50% 80%}
+  38.14% {background-position:75% 80%}
+  46.61% {background-position:100% 80%}
+  72.88% {background-position:75% 80%}
+  81.36% {background-position:50% 80%}
+  88.98% {background-position:25% 80%}
+  100% {background-position:0% 80%}
+}
+@keyframes companion-frame-oops {
+  0% {background-position:0% 100%}
+  5.77% {background-position:25% 100%}
+  12.5% {background-position:50% 100%}
+  19.71% {background-position:75% 100%}
+  28.37% {background-position:100% 100%}
+  77.4% {background-position:75% 100%}
+  86.06% {background-position:50% 100%}
+  93.27% {background-position:25% 100%}
+  100% {background-position:0% 100%}
+}

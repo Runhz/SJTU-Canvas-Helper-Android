@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 vi.mock('./runtime', () => ({ NATIVE: true, native: vi.fn().mockResolvedValue({}) }));
 import { native } from './runtime';
 import { Modal } from './Modal';
@@ -44,5 +44,20 @@ describe('native player dialog occlusion', () => {
     expect(playerCalls().at(-1)).toEqual(occlusion(true));
     view.unmount();
     expect(playerCalls().at(-1)).toEqual(occlusion(false));
+  });
+
+  it('supports touch swipe-down on sheet handle to dismiss while springing back on short drag', () => {
+    const onClose = vi.fn();
+    render(<Modal title="拖动关闭" onClose={onClose}>body</Modal>);
+    const dialog = screen.getByRole('dialog');
+    const handle = dialog.querySelector('.sheet-handle')!;
+    fireEvent.touchStart(handle, { touches: [{ clientY: 100 }] });
+    fireEvent.touchMove(handle, { touches: [{ clientY: 120 }] });
+    fireEvent.touchEnd(handle);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.touchStart(handle, { touches: [{ clientY: 100 }] });
+    fireEvent.touchMove(handle, { touches: [{ clientY: 220 }] });
+    fireEvent.touchEnd(handle);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

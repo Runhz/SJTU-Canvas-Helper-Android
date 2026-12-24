@@ -43,4 +43,23 @@ class SecureStore(context: Context) {
         for (i in 0 until accounts.length()) accounts.optJSONObject(i)?.let { if (it.optString("accountId") == id) return it }
         return null
     }
+    fun mergeCookie(settings:JSONObject,accountId:String,cookie:String,onlyIfBlank:Boolean=false):Boolean{
+        if(accountId.isBlank()||cookie.isBlank())return false
+        val accounts=settings.optJSONArray("accounts")?:return false
+        var changed=false
+        for(i in 0 until accounts.length()){
+            val row=accounts.optJSONObject(i)?:continue
+            if(row.optString("accountId")==accountId){
+                val existing=row.optString("cookie")
+                if((!onlyIfBlank||existing.isBlank())&&existing!=cookie){row.put("cookie",cookie);changed=true}
+            }
+        }
+        return changed
+    }
+    /** Persist the official login before the Activity result can be lost with the process. */
+    fun rememberOfficialLogin(accountId:String,cookie:String){
+        val data=settings();if(data.optString("currentId")!=accountId)return
+        write("web-login-account",accountId)
+        if(mergeCookie(data,accountId,cookie))write("settings",data.toString())
+    }
 }

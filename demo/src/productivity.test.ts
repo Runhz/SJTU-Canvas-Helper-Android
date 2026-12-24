@@ -37,7 +37,7 @@ describe('截止筛选和日历互通', () => {
     expect(folded.replace(/\r\n /g,'')).toBe(original);
   });
   it('置顶稳定排序，旧偏好数据可以迁移且不改变学期和忽略记录', () => {
-    expect(orderCourses(courses,['ml','math']).map(c=>c.id)).toEqual(['math','ml','theory','net','os']);
+    expect(orderCourses(courses,['ml','math']).map(c=>c.id)).toEqual(['math','ml','net','ctrl','os']);
     expect(studyPreferences({term:'all',ignoredAssignments:['a1']})).toEqual({term:'all',ignoredAssignments:['a1'],hiddenAssignments:[],hiddenCourses:[],pinnedCourses:[]});
   });
 });

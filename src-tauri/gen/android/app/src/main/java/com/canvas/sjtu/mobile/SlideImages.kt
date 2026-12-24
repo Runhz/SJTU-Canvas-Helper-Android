@@ -11,6 +11,11 @@ import java.util.concurrent.ThreadPoolExecutor
 /** Only official image URLs, bounded download/decode. No Office runtime or webpage per slide. */
 object SlideImages {
     val executor=Executors.newFixedThreadPool(2) as ThreadPoolExecutor
+    fun jpegDataUrl(image:Bitmap):String {
+        val output=java.io.ByteArrayOutputStream()
+        check(image.compress(Bitmap.CompressFormat.JPEG,90,output)){"Image encoding failed"}
+        return "data:image/jpeg;base64,"+android.util.Base64.encodeToString(output.toByteArray(),android.util.Base64.NO_WRAP)
+    }
     fun load(value:String,maxSide:Int=2560):Bitmap {
         var url=value
         repeat(5){

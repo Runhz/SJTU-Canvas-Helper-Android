@@ -1,0 +1,941 @@
+/* Desktop Web Collapsible Left Sidebar with Pure Horizontal Icon Glide */
+
+.study-workspace.yansi-web-shell {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.yansi-web-main {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.yansi-web-rail {
+  --rail-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  flex: none;
+  position: relative;
+  z-index: 75;
+  height: 100%;
+  padding: 14px 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 92%, var(--surface-soft));
+  backdrop-filter: blur(14px);
+  overflow: visible;
+  transition: width 320ms var(--rail-ease), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+:root[data-theme="dark"] .yansi-web-rail {
+  background: color-mix(in srgb, var(--card) 94%, #181512);
+}
+
+.yansi-web-rail.is-collapsed {
+  width: 68px;
+}
+
+.yansi-web-rail.is-expanded {
+  width: 232px;
+}
+
+/* Fixed 46px icon slot inside 1px-bordered 48px container = 0px subpixel drift */
+.yansi-rail-icon {
+  position: relative;
+  width: 46px;
+  height: 100%;
+  flex: 0 0 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(0px);
+  transition: transform 320ms var(--rail-ease), color 0.16s ease;
+}
+
+.yansi-web-rail.is-expanded .yansi-rail-icon {
+  transform: translateX(6px);
+}
+
+.yansi-rail-brand-row {
+  flex: none;
+  height: 44px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.yansi-rail-brand-img {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9px !important;
+  flex: none;
+}
+
+.yansi-rail-brand-copy {
+  gap: 2px !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+
+.yansi-rail-brand-copy strong {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+.yansi-rail-brand-copy small {
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--subtle);
+}
+
+.yansi-rail-item {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 39px;
+  padding: 0 10px 0 0;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.18s ease,
+    padding 320ms var(--rail-ease);
+}
+
+.yansi-web-rail.is-collapsed .yansi-rail-item {
+  padding: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .yansi-rail-item:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+}
+
+.yansi-rail-item:active {
+  transform: scale(0.985);
+}
+
+.yansi-rail-item.is-selected {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-line) 65%, transparent);
+  color: var(--accent);
+}
+
+.yansi-rail-item.is-pane-shown:not(.is-selected) {
+  border-color: color-mix(in srgb, var(--line) 85%, var(--accent-line));
+  background: color-mix(in srgb, var(--surface-soft) 60%, transparent);
+  color: var(--text);
+}
+
+.yansi-rail-item.is-selected strong {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.yansi-rail-toggle-btn {
+  height: 36px;
+  border-color: var(--line);
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.yansi-web-rail.is-collapsed .yansi-rail-toggle-btn {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .yansi-web-rail.is-collapsed .yansi-rail-toggle-btn:hover {
+    background: var(--surface-soft);
+    border-color: var(--line);
+    color: var(--accent);
+  }
+}
+
+.yansi-rail-divider {
+  flex: none;
+  height: 1px;
+  margin: 2px 4px;
+  background: var(--line);
+  opacity: 0.72;
+}
+
+.yansi-rail-nav {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.yansi-rail-text {
+  flex: 1;
+  min-width: 0;
+  margin-left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-10px);
+  pointer-events: none;
+  transition:
+    opacity 220ms var(--rail-ease),
+    transform 300ms var(--rail-ease),
+    margin-left 320ms var(--rail-ease);
+}
+
+.yansi-web-rail.is-expanded .yansi-rail-text {
+  margin-left: 6px;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.yansi-rail-text strong {
+  font-size: 13px;
+  font-weight: 550;
+  color: inherit;
+  line-height: 1.2;
+}
+
+.yansi-rail-text small {
+  font-size: 10.5px;
+  color: var(--subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yansi-rail-pane-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.yansi-rail-pane-badges em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.yansi-rail-pane-badges em.is-focused {
+  background: var(--card);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.yansi-rail-dot {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 999px;
+  background: var(--accent-solid);
+  border: 1.5px solid var(--card);
+}
+
+/* Tooltip shown when hovering icons in collapsed mode */
+.yansi-rail-tooltip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: var(--text);
+  color: var(--card);
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 8px 20px rgba(24, 28, 38, 0.18);
+  transition: opacity 0.15s ease, transform 0.18s var(--rail-ease);
+  z-index: 90;
+}
+
+.yansi-web-rail.is-collapsed .yansi-rail-item:hover .yansi-rail-tooltip,
+.yansi-web-rail.is-collapsed .yansi-rail-item:focus-visible .yansi-rail-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Middle expandable utility drawer uses remaining space without displacing nav icons */
+.yansi-rail-cards {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 2px 1px 4px;
+}
+
+.yansi-rail-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.yansi-rail-sort-card {
+  flex: none;
+  min-width: 0;
+  border-radius: 11px;
+}
+
+/* Only drag reordering uses Motion projection. Fold with the rail width. */
+.yansi-rail-sort-card {
+  cursor: grab;
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 4px;
+  transition: grid-template-rows 320ms var(--rail-ease), margin-bottom 320ms var(--rail-ease),
+              opacity 180ms ease 75ms, visibility 0s;
+}
+.rail-card-clip { min-height: 0; min-width: 0; overflow: clip; border-radius: inherit; }
+.yansi-rail-sort-card:not([data-sidebar-card="todos"]):not([data-sidebar-card="replies"]) .rail-card-content {
+  width: 209px;
+}
+.yansi-rail-sort-card[data-folded="true"] {
+  grid-template-rows: 0fr;
+  margin-bottom: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 0s, 0s, 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .yansi-rail-sort-card { transition: none; }
+}
+.yansi-rail-sort-card:active { cursor: grabbing; }
+.yansi-rail-sort-card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.yansi-rail-running {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  border: 1px solid var(--accent-line);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.yansi-web-rail.is-collapsed .yansi-rail-running {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9px;
+}
+
+.workspace-chat-running {
+  position: fixed;
+  z-index: 76;
+  left: 12px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  padding-inline: 10px;
+}
+
+.yansi-rail-cards .yansi-rail-action-card {
+  flex: none;
+  min-height: 36px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 9px;
+}
+
+.yansi-rail-action-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: var(--muted);
+}
+
+.yansi-rail-reply-icon[data-reply-status="running"]::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border: 1px solid var(--line);
+  border-top-color: var(--accent);
+  border-right-color: var(--accent);
+  border-radius: 50%;
+  animation: yansi-reply-orbit 1.8s linear infinite;
+}
+
+.yansi-rail-reply-icon[data-reply-status="completed"] {
+  color: var(--accent);
+}
+
+.yansi-rail-reply-icon i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  top: 1px;
+  right: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+@keyframes yansi-reply-orbit {
+  to { transform: rotate(1turn); }
+}
+
+.yansi-web-rail.is-collapsed .yansi-rail-action-card {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.yansi-web-rail.is-collapsed .yansi-rail-action-card .yansi-side-widget-title {
+  display: none;
+}
+
+.sidebar-widget-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.sidebar-todo-form {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-todo-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.sidebar-todo-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.sidebar-todo-form .sidebar-widget-settings-actions {
+  margin-top: 0;
+}
+
+.sidebar-todo-list {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-todo-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-todo-item {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-todo-item input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.sidebar-todo-item input:checked + span strong {
+  text-decoration: line-through;
+}
+
+.sidebar-todo-item small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.sidebar-todo-item-actions {
+  display: flex;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.sidebar-todo-empty, .sidebar-todo-error {
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.yansi-rail-extra-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.yansi-rail-extra-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.yansi-rail-extra-head > span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.yansi-rail-kbd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.yansi-rail-kbd-btn:hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.yansi-rail-split-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.yansi-rail-split-focus {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 4px;
+}
+
+.yansi-rail-split-focus button,
+.yansi-rail-mini-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.yansi-rail-split-focus button.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.yansi-rail-mini-action:hover,
+.yansi-rail-pill-btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.yansi-rail-dot-pulse {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.yansi-rail-dot-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.yansi-rail-dot-meta i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--subtle);
+  flex: none;
+}
+
+.yansi-rail-dot-meta i.is-on {
+  background: var(--green);
+}
+
+.yansi-rail-dot-btns {
+  display: flex;
+  gap: 5px;
+}
+
+.yansi-rail-pill-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.yansi-rail-footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-top: auto;
+}
+
+/* Unbroken 100% height flex chain so Overview/Yansi/Courses never collapse vertically */
+.yansi-web-main .demo-stage,
+.yansi-web-main .demo-stage.web-tablet-fullscreen {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.yansi-web-main .device-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+/* Override floating-rail legacy left paddings when real WebCollapsibleSidebar owns left edge */
+.yansi-web-main .tablet-layout.app-shell,
+.yansi-web-main .web-tablet-fullscreen .tablet-layout.app-shell,
+.yansi-web-main .web-tablet-fullscreen .app-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+}
+
+.yansi-web-shell.workspace-phone .yansi-web-main > .workspace-pages {
+  display: flex !important;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.yansi-web-shell.workspace-phone .workspace-pane {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.yansi-web-shell.workspace-pad.split .yansi-web-main > .workspace-pages {
+  display: grid !important;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: calc(var(--split-ratio, 0.5) * 100% - 7px) 14px minmax(0, 1fr) !important;
+  gap: 0 !important;
+  padding: 10px 12px 12px 12px !important;
+  box-sizing: border-box;
+}
+
+.yansi-web-main .tablet-layout .app-content {
+  padding-left: clamp(20px, 2.8vw, 34px) !important;
+  padding-right: clamp(20px, 2.8vw, 34px) !important;
+}
+
+.yansi-web-main .tablet-layout.reader-focus .app-content {
+  padding: 12px 16px !important;
+}
+
+.yansi-web-main .tablet-layout.app-shell .app-header {
+  padding-left: 24px !important;
+  padding-right: 96px !important;
+}
+
+.yansi-web-main .tablet-layout.app-shell .agent-topbar {
+  padding: 12px 96px 8px 20px !important;
+}
+
+.yansi-web-shell.workspace-pad.split .workspace-pane:first-child .app-shell .agent-topbar,
+.yansi-web-shell.workspace-pad.split .workspace-pane:first-child .app-shell .app-header {
+  padding-right: 16px !important;
+}
+
+.yansi-web-shell.workspace-pad.split .workspace-pane:last-child .app-shell .agent-topbar,
+.yansi-web-shell.workspace-pad.split .workspace-pane:last-child .app-shell .app-header {
+  padding-right: 92px !important;
+}
+
+.yansi-web-main .tablet-layout.app-shell .assistant-stage .ai-messages {
+  padding-left: max(24px, calc((100% - 820px) / 2)) !important;
+  padding-right: max(24px, calc((100% - 820px) / 2)) !important;
+}
+
+.yansi-web-main .tablet-layout.app-shell .assistant-stage .agent-composer-shell,
+.yansi-web-main .tablet-layout.app-shell .assistant-stage .agent-embedded .ai-preset-strip {
+  width: min(820px, calc(100% - 48px)) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.yansi-web-main .tablet-layout.app-shell .yansi-studio-shell {
+  padding: 0 max(28px, calc((100% - 920px) / 2)) 24px !important;
+}
+
+.yansi-web-main .tablet-layout.app-shell .yansi-forge-scroll {
+  padding: 12px max(28px, calc((100% - 960px) / 2)) 24px !important;
+}
+
+.yansi-web-shell.workspace-phone .tablet-layout.app-shell .assistant-workspace.drawer-open .assistant-drawer {
+  margin: 12px 0 12px 12px !important;
+}
+
+.yansi-web-shell.workspace-phone .app-shell.content-first .app-content :is(.term-filter, .courses-toolbar, .profile-card, .download-summary-bar, .page-quiet-head, .reader-heading),
+.yansi-web-shell.workspace-pad.split .workspace-pane:last-child .app-shell .app-content :is(.term-filter, .courses-toolbar, .profile-card, .download-summary-bar, .page-quiet-head, .reader-heading) {
+  padding-right: 84px;
+  box-sizing: border-box;
+}
+
+.yansi-web-shell.workspace-phone .app-shell.content-first .app-content :is(.profile-card, .term-filter),
+.yansi-web-shell.workspace-pad.split .workspace-pane:last-child .app-shell .app-content :is(.profile-card, .term-filter) {
+  margin-right: 76px !important;
+  padding-right: 16px !important;
+}
+
+.yansi-web-shell.workspace-phone .app-shell.content-first .app-content .yansi-real-reconnect-banner,
+.yansi-web-shell.workspace-pad.split .workspace-pane:last-child .app-shell .app-content .yansi-real-reconnect-banner {
+  margin-right: 76px !important;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 759px) {
+  .yansi-web-rail {
+    display: none !important;
+  }
+  .app-shell:not(.reader-focus) .app-content {
+    padding-bottom: 96px !important;
+  }
+}
+
+@media (max-width: 980px) {
+  .yansi-web-main .tablet-layout .app-content {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .yansi-web-main .tablet-layout.app-shell .assistant-stage .ai-messages {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .yansi-web-main .tablet-layout.app-shell .assistant-stage .agent-composer-shell,
+  .yansi-web-main .tablet-layout.app-shell .assistant-stage .agent-embedded .ai-preset-strip {
+    width: calc(100% - 24px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+.yansi-web-shell.workspace-pad.split .workspace-pane {
+  min-width: 0;
+}
+
+.yansi-web-shell.workspace-pad.split .agent-topbar {
+  gap: 6px;
+}
+
+.yansi-web-shell.workspace-pad.split .yansi-forge-topbar-badge {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yansi-web-shell.workspace-pad.split .yansi-composer-tools {
+  flex-wrap: wrap !important;
+  row-gap: 4px;
+}
+
+.yansi-web-shell.workspace-pad.split .app-content {
+  padding: 18px 20px 28px !important;
+}
+
+.yansi-web-shell.workspace-pad.split .app-shell .app-content.is-assistant-tab {
+  padding: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yansi-web-rail,
+  .yansi-rail-icon,
+  .yansi-rail-text,
+  .yansi-rail-tooltip {
+    transition: none !important;
+  }
+
+  .yansi-rail-reply-icon[data-reply-status="running"]::before {
+    animation: none;
+  }
+}
+
+/* True split-push layout when right YanSi study dock is open on desktop Web */
+.yansi-web-main {
+  transition: padding-right 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.resizing-chat .yansi-web-main {
+  transition: none !important;
+}
+
+html.has-study-dock .yansi-web-main {
+  padding-right: var(--study-dock-width, 412px) !important;
+  box-sizing: border-box;
+}
+
+.yansi-web-main .learning-player > .player {
+  max-width: none;
+  width: 100%;
+}
+
+html.has-study-dock .yansi-web-main .tablet-layout .app-content {
+  padding-left: clamp(16px, 2vw, 24px) !important;
+  padding-right: clamp(16px, 2vw, 24px) !important;
+}
+
+html.has-study-dock .yansi-web-main .learning-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+
+html.has-study-dock .yansi-web-main .learning-player {
+  position: static !important;
+  width: 100% !important;
+}
+
+html.has-study-dock .yansi-web-main .learning-materials {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+  margin-top: 2px !important;
+}
+
+html.has-study-dock .yansi-web-main .video-actions {
+  flex-wrap: wrap;
+}
+
+html.has-study-dock .yansi-web-main .video-actions > button {
+  flex: 1 1 140px;
+}
+
+html.has-study-dock .yansi-web-main .dashboard-layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html.has-study-dock .yansi-web-main .course-grid,
+html.has-study-dock .yansi-web-main .recording-course-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+}
+
+@media (max-height: 860px) {
+  .yansi-rail-brand-row {
+    height: 38px;
+  }
+
+  .yansi-rail-item {
+    height: 34px;
+  }
+
+  .yansi-rail-extra-card {
+    padding: 5px 8px;
+    gap: 3px;
+  }
+}
+
+.rail-card-menu{position:fixed;z-index:10002;display:grid;gap:2px;box-sizing:border-box;width:184px;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:0 8px 32px #22191025;max-height:48dvh;overflow:auto}
+.rail-card-menu small,.rail-card-menu button{text-align:left;padding:8px 10px}
+.rail-card-menu small{color:var(--muted)}
+.rail-card-menu button{background:none;color:inherit;border:0;cursor:pointer;border-radius:9px;font-size:13px}
+.rail-card-menu button:hover{background:var(--surface-soft)}
+.rail-card-menu .rail-remove{color:var(--accent)}

@@ -29,6 +29,7 @@ class EmbeddedDocument(private val activity:MainActivity){
     private val decor get()=activity.window.decorView as ViewGroup
     private val sessions=linkedMapOf<String,Session>()
     private var occluded=false
+    private val expandedBeforeOcclusion=mutableSetOf<String>()
     private fun dp(n:Int)=(n*activity.resources.displayMetrics.density).roundToInt()
     private fun owned(scope:String):Boolean=try{val a=SecureStore(activity).activeAccount();val p=JSONArray(scope);a!=null&&p.length()==2&&p.getString(0)==a.optString("accountId")&&p.getString(1)==a.optString("identityId")}catch(_:Exception){false}
     private fun mainWeb(v:View):WebView?{if(v is WebView&&!sessions.values.any{it.web===v})return v;if(v is ViewGroup)for(i in 0 until v.childCount)mainWeb(v.getChildAt(i))?.let{return it};return null}
@@ -38,15 +39,40 @@ class EmbeddedDocument(private val activity:MainActivity){
         sessions.remove(id)?.destroy()
         if(sessions.size>=2){val first=sessions.keys.first();sessions.remove(first)?.destroy()}
         val session=Session(id,args.getString("scope"),args.optString("title","文件预览"),args.optString("pane"),args.optString("lectureResourceId"))
+        session.host.setBackgroundColor(session.surfaceColor);session.web.setBackgroundColor(session.surfaceColor)
         sessions[id]=session;decor.addView(session.host);session.rect=args.getJSONObject("rect");session.visible=args.optBoolean("visible",true);session.layout();session.web.loadUrl(url)
     }
     fun control(args:JSONObject):JSONObject{
-        if(args.optString("action")=="occlusion"){occluded=args.optBoolean("obscured");sessions.values.toList().forEach{if(occluded)it.full?.dismiss();it.layout()};return JSONObject()}
+        if(args.optString("action")=="occlusion"){
+            val obscured=args.optBoolean("obscured")
+            if(obscured){
+                if(!occluded){
+                    expandedBeforeOcclusion.clear()
+                    sessions.values.forEach{s->if(s.full?.isShowing==true)expandedBeforeOcclusion.add(s.id)}
+                }
+                occluded=true
+                sessions.values.toList().forEach{s->
+                    s.full?.dismiss()
+                    s.layout()
+                    if(s.borrowedWindow!=null)s.host.visibility=View.INVISIBLE
+                }
+            }else{
+                occluded=false
+                val restore=sessions.values.mapNotNull{s->s.id.takeIf{expandedBeforeOcclusion.contains(it)}}
+                expandedBeforeOcclusion.clear()
+                sessions.values.toList().forEach{s->
+                    s.layout()
+                    if(s.borrowedWindow!=null&&(s.host.parent as? ViewGroup)!=null)s.host.visibility=View.VISIBLE
+                }
+                restore.forEach{sessions[it]?.expand()}
+            }
+            return JSONObject().put("state","ok").put("occluded",occluded)
+        }
         val id=args.getString("id");val s=sessions[id]?:return JSONObject().put("state","closed")
         if(!owned(s.scope)){sessions.remove(id)?.destroy();return JSONObject().put("state","closed")}
         when(args.getString("action")){
             "layout"->{s.rect=args.getJSONObject("rect");s.visible=args.optBoolean("visible",true);s.layout()}
-            "reload"->{s.state="loading";s.web.reload()}
+            "reload"->{s.state="loading";s.progress=0;s.loading.progress=0;s.loading.visibility=View.VISIBLE;s.web.reload()}
             "fullscreen"->s.expand()
             "close"->sessions.remove(id)?.destroy()
         }
@@ -85,13 +111,13 @@ class EmbeddedDocument(private val activity:MainActivity){
         private val stalled:Runnable=Runnable{if(state=="loading"){state="error";web.stopLoading();problem.text="平台预览连接超时，请重新加载";problem.visibility=View.VISIBLE;loading.visibility=View.GONE}}
         var state="loading";var progress=0;var visible=true;var rect=JSONObject();var full:Dialog?=null
         private val dark=activity.getSharedPreferences("appearance",Context.MODE_PRIVATE).getBoolean("dark",false)
-        private val surfaceColor=Color.parseColor(if(dark)"#18191b"else"#ffffff")
+        val surfaceColor=Color.parseColor(if(dark)"#1c1a18"else"#f7f5f1")
         private val ink=Color.parseColor(if(dark)"#edeef0"else"#1c2024")
         val host=FrameLayout(activity).apply{
             setBackgroundColor(surfaceColor);clipToOutline=true
             outlineProvider=object:android.view.ViewOutlineProvider(){override fun getOutline(view:View,outline:android.graphics.Outline){outline.setRoundRect(0,0,view.width,view.height,dp(if(full==null)22 else 0).toFloat())}}
         }
-        private val loading:ProgressBar=ProgressBar(activity,null,android.R.attr.progressBarStyleHorizontal).apply{max=100;progressTintList=android.content.res.ColorStateList.valueOf(Color.rgb(62,99,221))}
+        val loading:ProgressBar=ProgressBar(activity,null,android.R.attr.progressBarStyleHorizontal).apply{max=100;progressTintList=android.content.res.ColorStateList.valueOf(Color.rgb(62,99,221))}
         private val problem:TextView=TextView(activity).apply{text="预览暂时无法加载，请点上方重新加载";textSize=13f;setTextColor(ink);gravity=Gravity.CENTER;setBackgroundColor(surfaceColor);visibility=View.GONE;setPadding(dp(20),dp(20),dp(20),dp(20))}
         val web:WebView=WebView(activity).apply{
             setBackgroundColor(surfaceColor);settings.javaScriptEnabled=true;settings.domStorageEnabled=true

@@ -1,6 +1,14 @@
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::collections::HashMap;
 
+fn deserialize_null_vec<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Ok(Option::<Vec<T>>::deserialize(deserializer)?.unwrap_or_default())
+}
+
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Course {
     pub id: i64,
@@ -10,16 +18,23 @@ pub struct Course {
     pub name: String,
     #[serde(default)]
     pub course_code: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_vec")]
     pub enrollments: Vec<Enrollment>,
     #[serde(default)]
     pub access_restricted_by_date: Option<bool>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_vec")]
     pub teachers: Vec<Teacher>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_term_null_as_default")]
     pub term: Term,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_string")]
     pub syllabus_body: String,
+}
+
+fn deserialize_null_string<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(Option::<String>::deserialize(deserializer)?.unwrap_or_default())
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -43,6 +58,14 @@ pub struct Term {
     pub created_at: Option<String>,
     #[serde(default)]
     pub workflow_state: String,
+}
+
+fn deserialize_term_null_as_default<'de, D>(deserializer: D) -> Result<Term, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let opt = Option::<Term>::deserialize(deserializer)?;
+    Ok(opt.unwrap_or_default())
 }
 
 impl Course {
@@ -338,18 +361,22 @@ pub struct Assignment {
     pub name: String,
     #[serde(default)]
     pub needs_grading_count: Option<i32>,
+    #[serde(default, deserialize_with = "deserialize_null_string")]
     pub html_url: String,
+    #[serde(default, deserialize_with = "deserialize_null_vec")]
     pub submission_types: Vec<String>,
     #[serde(default)]
     pub allowed_extensions: Vec<String>,
-    pub has_submitted_submissions: bool,
-    pub published: bool,
     #[serde(default)]
+    pub has_submitted_submissions: bool,
+    #[serde(default)]
+    pub published: bool,
+    #[serde(default, deserialize_with = "deserialize_null_string")]
     pub submissions_download_url: String,
     pub submission: Option<Submission>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_vec")]
     pub overrides: Vec<AssignmentOverride>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_vec")]
     pub all_dates: Vec<AssignmentDate>,
     #[serde(default)]
     pub score_statistics: Option<ScoreStatistics>,
@@ -469,6 +496,8 @@ pub struct Enrollment {
     pub role_id: i64,
     pub user_id: i64,
     pub enrollment_state: String,
+    #[serde(default)]
+    pub course_section_id: Option<i64>,
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]

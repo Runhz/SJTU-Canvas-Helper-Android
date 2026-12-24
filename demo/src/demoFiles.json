@@ -1,0 +1,170 @@
+[
+  {
+    "id": "lesson_a7",
+    "courseId": "net",
+    "name": "IPv4 分片与最长前缀匹配 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a1",
+    "courseId": "net",
+    "name": "Socket 字节流与拆帧 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a5",
+    "courseId": "net",
+    "name": "以太网与差错检测 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a2",
+    "courseId": "math",
+    "name": "期望、方差与不相关 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a6",
+    "courseId": "math",
+    "name": "联合密度、边缘与卷积 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a8",
+    "courseId": "math",
+    "name": "均值估计与置信区间 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a9",
+    "courseId": "os",
+    "name": "时间片与进程调度 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a3",
+    "courseId": "os",
+    "name": "Shell 管道与进程回收 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a10",
+    "courseId": "os",
+    "name": "缺页与页面置换 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a4",
+    "courseId": "ml",
+    "name": "线性回归与梯度下降 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a11",
+    "courseId": "ml",
+    "name": "交叉验证与数据泄漏 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a12",
+    "courseId": "ml",
+    "name": "支持向量与分类间隔 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a16",
+    "courseId": "ctrl",
+    "name": "二阶系统的阶跃响应 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a17",
+    "courseId": "ctrl",
+    "name": "劳斯判据与稳定区间 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "lesson_a18",
+    "courseId": "ctrl",
+    "name": "PID 调参与积分饱和 · 随堂讲义.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "regression_lab",
+    "courseId": "ml",
+    "name": "回归与交叉验证 · 合成样本.csv",
+    "size": "1 KB",
+    "kind": "CSV"
+  },
+  {
+    "id": "sampling_lab",
+    "courseId": "math",
+    "name": "抽样均值实验 · 模拟记录.csv",
+    "size": "9 KB",
+    "kind": "CSV"
+  },
+  {
+    "id": "damping_lab",
+    "courseId": "ctrl",
+    "name": "二阶系统 · 单位阶跃响应.csv",
+    "size": "18 KB",
+    "kind": "CSV"
+  },
+  {
+    "id": "pid_lab",
+    "courseId": "ctrl",
+    "name": "PI 与 PID · 限幅仿真.csv",
+    "size": "39 KB",
+    "kind": "CSV"
+  },
+  {
+    "id": "control_lab",
+    "courseId": "ctrl",
+    "name": "控制实验 · 参数与数据字典.md",
+    "size": "1 KB",
+    "kind": "MD"
+  },
+  {
+    "id": "net3",
+    "courseId": "net",
+    "name": "实验资源与示例代码.zip",
+    "size": "1 KB",
+    "kind": "ZIP"
+  },
+  {
+    "id": "os2",
+    "courseId": "os",
+    "name": "实验 1 · Shell 实现.zip",
+    "size": "1 KB",
+    "kind": "ZIP"
+  },
+  {
+    "id": "math2",
+    "courseId": "math",
+    "name": "习题 4 · 参考公式.docx",
+    "size": "36 KB",
+    "kind": "DOCX"
+  },
+  {
+    "id": "ml2",
+    "courseId": "ml",
+    "name": "作业 2 · notebook.ipynb",
+    "size": "1 KB",
+    "kind": "IPYNB"
+  }
+]

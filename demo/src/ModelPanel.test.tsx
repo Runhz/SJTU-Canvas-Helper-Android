@@ -16,3 +16,13 @@ describe('模型配置',()=>{
     fireEvent.click(screen.getByRole('button',{name:'保存模型配置'}));await waitFor(()=>expect(save).toHaveBeenCalledWith(expect.objectContaining({modelName:'model-beta'})));
   });
 });
+
+it('限定上下文范围，保存推理强度时保留独立向量配置',async()=>{
+ const account={accountId:'local',modelKey:'fixture-only',modelUrl:'https://example.test/v1',modelName:'test',embeddingUrl:'https://example.test/embed',embeddingKey:'fixture-only',embeddingModel:'fixture-embedding'};
+ const model=vi.fn().mockResolvedValue(undefined);
+ render(<ModelPanel live={{account,model} as unknown as Parameters<typeof ModelPanel>[0]['live']} notify={()=>{}} onDone={()=>{}}/>);
+ const input=screen.getByRole('spinbutton');const submit=screen.getByRole('button',{name:'保存模型配置'});
+ fireEvent.change(input,{target:{value:'88'}});expect(submit.hasAttribute('disabled')).toBe(true);
+ fireEvent.change(input,{target:{value:'65536'}});fireEvent.change(screen.getByRole('slider',{name:'思考强度'}),{target:{value:'3'}});fireEvent.click(submit);
+ await waitFor(()=>expect(model).toHaveBeenCalledWith(expect.objectContaining({contextWindowTokens:65536,reasoningEffort:'high',embeddingModel:'fixture-embedding'})));
+});

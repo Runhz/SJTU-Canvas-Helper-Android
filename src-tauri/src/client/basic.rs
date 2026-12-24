@@ -1,7 +1,7 @@
 use super::{constants::BASE_URL, file_parser, llm, Client};
 use ::bytes::Bytes;
 use reqwest::{cookie, multipart};
-use serde::de::DeserializeOwned;
+use serde::{de::DeserializeOwned, Serialize};
 use std::{cmp::min, collections::HashSet, fs, io::Write, ops::Deref, path::Path, sync::Arc};
 use tokio::{sync::RwLock, task::JoinSet};
 
@@ -16,6 +16,33 @@ use crate::{
     },
     utils::{self, file::get_file_name},
 };
+
+fn next_page_link(header: &str, current_url: &str) -> Option<String> {
+    let base = reqwest::Url::parse(current_url).ok()?;
+    for part in header.split(',') {
+        let Some((target, attributes)) = part.split_once(';') else {
+            continue;
+        };
+        let Some(target) = target
+            .trim()
+            .strip_prefix('<')
+            .and_then(|target| target.strip_suffix('>'))
+        else {
+            continue;
+        };
+        let is_next = attributes.split(';').any(|attribute| {
+            let attribute = attribute.trim();
+            attribute.eq_ignore_ascii_case("rel=\"next\"") || attribute.eq_ignore_ascii_case("rel=next")
+        });
+        if is_next {
+            let next = base.join(target).ok()?;
+            // Canvas pagination must stay on the configured service. Never forward the
+            // bearer token to an unrelated origin supplied through a Link header.
+            return (next.origin() == base.origin()).then(|| next.to_string());
+        }
+    }
+    None
+}
 
 // Apis here are for canvas
 impl Client {
@@ -59,12 +86,7 @@ impl Client {
         llm_temperature: Option<f32>,
     ) -> Self {
         let jar = Arc::new(cookie::Jar::default());
-        let cli = reqwest::Client::builder()
-            .user_agent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36")
-            .no_proxy()
-            .cookie_provider(jar.clone())
-            .build()
-            .unwrap();
+        let cli = super::net_dns::build_campus_http_client(jar.clone());
         let base_url = RwLock::new(base_url.into());
         let token = RwLock::new("".to_owned());
         let llm_cli = llm::chat::LlmRuntime::new(llm::chat::EffectiveLlmConfig::from_parts(
@@ -109,11 +131,7 @@ impl Client {
         llm_config: llm::chat::EffectiveLlmConfig,
     ) -> Self {
         let jar = Arc::new(cookie::Jar::default());
-        let cli = reqwest::Client::builder()
-            .user_agent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36")
-            .cookie_provider(jar.clone())
-            .build()
-            .unwrap();
+        let cli = super::net_dns::build_campus_http_client(jar.clone());
         let base_url = RwLock::new(base_url.into());
         let token = RwLock::new("".to_owned());
         let llm_cli = llm::chat::LlmRuntime::new(llm_config).unwrap();
@@ -415,17 +433,67 @@ impl Client {
         Ok(items)
     }
 
-    pub async fn list_items<T: DeserializeOwned>(&self, url: &str, token: &str) -> Result<Vec<T>> {
+    pub async fn list_items<T: DeserializeOwned + Serialize>(&self, url: &str, token: &str) -> Result<Vec<T>> {
         let mut all_items = vec![];
         let mut page = 1;
+        let mut next_url: Option<String> = None;
+        let mut seen_urls = HashSet::new();
+        let mut signatures = HashSet::new();
+        let mut link_mode = false;
+        let mut requests = 0u32;
 
         loop {
-            let items = self.list_items_with_page(url, token, page).await?;
+            requests += 1;
+            if page > 1000 || requests > 1000 {
+                return Err(AppError::VideoDownloadError("Canvas 分页超过安全上限".into()));
+            }
+            // A page request without a Link header still needs its own page token in the
+            // request identity. Recording the bare URL made page 2 look like a repeat of
+            // page 1, which failed every Canvas list whose first page had no "next" link.
+            let current = match next_url.take() {
+                Some(next) => next,
+                None => {
+                    let separator = if url.contains('?') { '&' } else { '?' };
+                    format!("{url}{separator}page={page}&per_page=100")
+                }
+            };
+            if !seen_urls.insert(current.clone()) {
+                return Err(AppError::VideoDownloadError("Canvas 分页重复返回同一页".into()));
+            }
+            let response = self
+                .get_request_with_token(&current, None::<&()>, token);
+            let response = tokio::time::timeout(std::time::Duration::from_secs(25), response)
+                .await
+                .map_err(|_| AppError::VideoDownloadError("Canvas 分页请求超时，请稍后重试".into()))??;
+            let link = response
+                .headers()
+                .get(reqwest::header::LINK)
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_owned);
+            let response = response.error_for_status()?;
+            let bytes = response.bytes().await?;
+            self.debug_store.capture_response_body(&bytes).await;
+            let items: Vec<T> = utils::json::parse_json(&bytes)?;
             if items.is_empty() {
                 break;
             }
-            page += 1;
+            let signature = serde_json::to_string(&items)?;
+            if !signatures.insert(signature) {
+                // Some Canvas gateways echo page 1 or a stale Link header; stop paging safely
+                // and keep the pages already collected instead of failing the whole course.
+                break;
+            }
             all_items.extend(items);
+            next_url = link
+                .as_deref()
+                .and_then(|header| next_page_link(header, &current));
+            if next_url.is_some() {
+                link_mode = true;
+            } else if link_mode {
+                break;
+            } else {
+                page += 1;
+            }
         }
         Ok(all_items)
     }
@@ -710,13 +778,21 @@ impl Client {
 
     pub async fn list_courses(&self, token: &str) -> Result<Vec<Course>> {
         let url = format!(
-            "{}/api/v1/courses?include[]=teachers&include[]=term",
+            "{}/api/v1/courses?include[]=teachers&include[]=term&include[]=enrollments",
             self.base_url.read().await,
         );
-        let all_courses = self.list_items(&url, token).await?;
-        let filtered_courses: Vec<Course> = all_courses
+        // Parse per-course from raw JSON so a single malformed enrollment or null term
+        // never causes every course request to fail with a batch JSON error.
+        let raw_courses: Vec<serde_json::Value> = self.list_items(&url, token).await?;
+        let filtered_courses: Vec<Course> = raw_courses
             .into_iter()
-            .filter(|course: &Course| !course.is_access_restricted())
+            .filter_map(|value| {
+                if value["term"].is_null() {
+                    return None;
+                }
+                serde_json::from_value::<Course>(value).ok()
+            })
+            .filter(|course: &Course| course.term.id > 0 && !course.is_access_restricted())
             .collect();
         Ok(filtered_courses)
     }
@@ -1228,6 +1304,123 @@ mod mock_tests {
 
         page1_mock.assert();
         page2_mock.assert();
+    }
+
+    #[tokio::test]
+    async fn test_list_items_follows_link_header_without_extra_page_request() {
+        let server = MockServer::start();
+        let token = "test_token_12345";
+        let next = format!("{}/api/v1/items?cursor=next&per_page=100", server.base_url());
+        let first = server.mock(|when, then| {
+            when.method(GET).path("/api/v1/items").query_param("page", "1");
+            then.status(200)
+                .header("Content-Type", "application/json")
+                .header("Link", format!("<{next}>; rel=\"next\""))
+                .json_body(json!([{"id": 1}, {"id": 2}]));
+        });
+        let second = server.mock(|when, then| {
+            when.method(GET).path("/api/v1/items").query_param("cursor", "next");
+            then.status(200)
+                .header("Content-Type", "application/json")
+                .json_body(json!([{"id": 3}]));
+        });
+        let client = create_test_client(&server.base_url());
+        let items: Vec<serde_json::Value> = client
+            .list_items(&format!("{}/api/v1/items", server.base_url()), token)
+            .await
+            .unwrap();
+        assert_eq!(items.len(), 3);
+        assert_eq!(items[2]["id"], 3);
+        first.assert();
+        second.assert();
+    }
+
+    #[test]
+    fn next_page_link_skips_malformed_parts_and_finds_next() {
+        let current = "https://canvas.example/api/v1/items?page=1";
+        let header = "not-a-link; rel=\"prev\", <https://canvas.example/api/v1/items?page=2>; rel=\"next\", <https://canvas.example/api/v1/items?page=5>; rel=\"last\"";
+        assert_eq!(
+            super::next_page_link(header, current),
+            Some("https://canvas.example/api/v1/items?page=2".into())
+        );
+        assert_eq!(
+            super::next_page_link("garbage; rel=\"prev\", also-bad; rel=\"next\"", current),
+            None
+        );
+        assert_eq!(
+            super::next_page_link("<https://evil.example/api/v1/items?page=2>; rel=\"next\"", current),
+            None
+        );
+        assert_eq!(
+            super::next_page_link("<http://canvas.example/api/v1/items?page=2>; rel=\"next\"", current),
+            None
+        );
+        assert_eq!(
+            super::next_page_link("</api/v1/items?page=2>; rel=\"next\"", current),
+            Some("https://canvas.example/api/v1/items?page=2".into())
+        );
+    }
+
+    #[tokio::test]
+    async fn test_list_items_rejects_repeated_page_content() {
+        let server = MockServer::start();
+        let token = "test_token_12345";
+        let page = server.mock(|when, then| {
+            when.method(GET).path("/api/v1/items");
+            then.status(200)
+                .header("Content-Type", "application/json")
+                .json_body(json!([{"id": 1}, {"id": 2}]));
+        });
+        let client = create_test_client(&server.base_url());
+        let error = client
+            .list_items::<serde_json::Value>(&format!("{}/api/v1/items", server.base_url()), token)
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("重复"));
+        assert_eq!(page.hits(), 2);
+    }
+
+    #[tokio::test]
+    async fn test_list_items_paginates_by_page_number_without_link_header() {
+        let server = MockServer::start();
+        let token = "test_token_12345";
+        let first = server.mock(|when, then| {
+            when.method(GET)
+                .path("/api/v1/items")
+                .query_param("page", "1")
+                .query_param("per_page", "100");
+            then.status(200)
+                .header("Content-Type", "application/json")
+                .json_body(json!([{"id": 1}, {"id": 2}]));
+        });
+        let second = server.mock(|when, then| {
+            when.method(GET)
+                .path("/api/v1/items")
+                .query_param("page", "2")
+                .query_param("per_page", "100");
+            then.status(200)
+                .header("Content-Type", "application/json")
+                .json_body(json!([{"id": 3}]));
+        });
+        let empty = server.mock(|when, then| {
+            when.method(GET)
+                .path("/api/v1/items")
+                .query_param("page", "3")
+                .query_param("per_page", "100");
+            then.status(200)
+                .header("Content-Type", "application/json")
+                .json_body(json!([]));
+        });
+        let client = create_test_client(&server.base_url());
+        let items: Vec<serde_json::Value> = client
+            .list_items(&format!("{}/api/v1/items", server.base_url()), token)
+            .await
+            .unwrap();
+        assert_eq!(items.len(), 3);
+        assert_eq!(items[2]["id"], 3);
+        first.assert();
+        second.assert();
+        empty.assert();
     }
 
     #[tokio::test]

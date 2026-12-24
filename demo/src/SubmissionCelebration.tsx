@@ -1,14 +1,22 @@
 import {useEffect,useRef} from 'react';
 import {Check,Star} from 'lucide-react';
+import confetti from 'canvas-confetti';
+import {NATIVE} from './runtime';
 import './submissionCelebration.css';
 export function SubmissionCelebration({show,onFinished}:{show:boolean;onFinished?:()=>void}){
-  const ref=useRef<HTMLCanvasElement>(null),finish=useRef(onFinished);
+  const ref=useRef<HTMLCanvasElement>(null),confettiCanvasRef=useRef<HTMLCanvasElement>(null),finish=useRef(onFinished);
   finish.current=onFinished;
   useEffect(()=>{
     if(!show)return;
     // Completion is independent of the graphics context and parent rerenders.
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const timer=setTimeout(()=>finish.current?.(),reduced?750:2100);
+    let confettiBurst:ReturnType<typeof confetti.create>|undefined;
+    if(NATIVE&&!import.meta.env.VITEST&&confettiCanvasRef.current){
+      confettiBurst=confetti.create(confettiCanvasRef.current,{resize:true,useWorker:false,disableForReducedMotion:true});
+      const colors=['#d87a53','#6284ed','#46bdb7','#dfaa51','#e8dfd1'];
+      void confettiBurst({particleCount:45,spread:68,startVelocity:22,gravity:0.68,ticks:105,origin:{x:0.5,y:0.74},angle:90,colors,disableForReducedMotion:true});
+    }
     const canvas=ref.current,ctx=typeof CanvasRenderingContext2D==='undefined'?null:canvas?.getContext('2d');
     let frame=0;
     if(canvas&&ctx&&!reduced){
@@ -42,8 +50,8 @@ export function SubmissionCelebration({show,onFinished}:{show:boolean;onFinished
       };
       frame=requestAnimationFrame(draw);
     }
-    return()=>{clearTimeout(timer);cancelAnimationFrame(frame);};
+    return()=>{clearTimeout(timer);cancelAnimationFrame(frame);confettiBurst?.reset();};
   },[show]);
   if(!show)return null;
-  return <div className="submission-celebration" role="status" aria-live="polite"><canvas ref={ref} aria-hidden="true"/><div className="submission-celebration-label"><span><Check size={16}/>提交成功</span><small><Star size={12}/>已同步到课程状态</small></div></div>;
+  return <div className="submission-celebration" role="status" aria-live="polite"><canvas ref={ref} aria-hidden="true"/>{NATIVE&&<canvas ref={confettiCanvasRef} className="submission-celebration-confetti" aria-hidden="true"/>}<div className="submission-celebration-label"><span><Check size={16}/>提交成功</span><small><Star size={12}/>已同步到课程状态</small></div></div>;
 }

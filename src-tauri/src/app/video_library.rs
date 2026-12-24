@@ -11,17 +11,7 @@ use std::{
 };
 
 fn preferred_subtitles(sub: crate::model::CanvasVideoSubTitleResponseBody, prefer_before: bool) -> Vec<crate::model::CanvasVideoSubTitle> {
-    let (preferred, fallback) = if prefer_before {
-        (sub.before_assembly_list, sub.after_assembly_list)
-    } else {
-        (sub.after_assembly_list, sub.before_assembly_list)
-    };
-    let lines: Vec<_> = preferred.into_iter().filter(|line| !line.res.trim().is_empty()).collect();
-    if lines.is_empty() {
-        fallback.into_iter().filter(|line| !line.res.trim().is_empty()).collect()
-    } else {
-        lines
-    }
+    crate::client::video::select_subtitles(sub, prefer_before)
 }
 
 #[derive(Clone, Serialize)]

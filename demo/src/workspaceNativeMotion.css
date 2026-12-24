@@ -1,0 +1,224 @@
+@keyframes nativeSoftFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html.yansi-native .assistant-drawer{
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+}
+
+html.yansi-native .assistant-workspace.is-dragging-drawer:not(.drawer-settling) .assistant-drawer{
+  transition: none !important;
+}
+
+html.yansi-native .assistant-workspace.drawer-settling .assistant-drawer{
+  transition: transform .27s cubic-bezier(.22, 1, .36, 1) !important;
+  animation: none !important;
+}
+
+html.yansi-native .assistant-workspace.drawer-settling-open .assistant-drawer{
+  transform: translateX(0) !important;
+  pointer-events: auto;
+}
+
+html.yansi-native .assistant-workspace.drawer-settling-close .assistant-drawer{
+  transform: translateX(-106%) !important;
+}
+
+html.yansi-native .assistant-drawer-backdrop{
+  animation: none !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+html.yansi-native .assistant-history-skeleton{
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 2px;
+  animation: nativeSoftFade .18s ease-out;
+}
+
+html.yansi-native .assistant-history-skeleton span{
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+html.yansi-native .assistant-history-skeleton i{
+  display: block;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(100deg, var(--surface-soft) 25%, color-mix(in srgb, var(--surface-soft) 60%, var(--card)) 50%, var(--surface-soft) 75%);
+  background-size: 200% 100%;
+  opacity: .85;
+}
+
+html.yansi-native .assistant-history-empty{
+  min-height: 140px !important;
+  animation: nativeSoftFade .18s ease-out both;
+}
+
+html.yansi-native .assistant-conversation-item{
+  animation: nativeSoftFade .2s ease-out both;
+}
+
+html.yansi-native .local-tasks-running-slot{
+  min-height: 46px;
+}
+
+html.yansi-native .local-task-item,
+
+html.yansi-native .local-task-recent{
+  transition: background-color .2s ease, opacity .2s ease;
+  animation: nativeSoftFade .18s ease-out both;
+}
+
+html.yansi-native .local-tasks-recent-heading{
+  min-height: 28px;
+  transition: opacity .2s ease;
+}
+
+html.yansi-native .local-tasks-recent-heading.is-empty{
+  display: none;
+}
+
+html.yansi-native .sandbox-mode-card{
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+
+html.yansi-native .sandbox-pack-progress{
+  display: block;
+  min-height: 18px;
+  line-height: 18px;
+  visibility: hidden;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity .18s ease;
+}
+
+html.yansi-native .sandbox-pack-progress.is-visible{
+  visibility: visible;
+}
+
+html.yansi-native .sandbox-file-list .attachment-row{
+  transition: background-color .2s ease, opacity .2s ease;
+}
+
+html.yansi-native .mcp-server-card{
+  transition: opacity .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+html.yansi-native .mcp-editor-shell{
+  margin-bottom: 10px;
+}
+
+html.yansi-native .mcp-editor-card{
+  margin-top: 0;
+}
+
+html.yansi-native .ms-model-drawer{
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+html.yansi-native .mobile-effort .effort-progress{
+  transition: width .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+html.yansi-native .mobile-effort .effort-progress::before{
+  transition: background-color .2s ease, opacity .2s ease;
+}
+
+html.yansi-native .mobile-effort .effort-knob{
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+
+html.yansi-native .mobile-effort[data-level="xhigh"] .effort-progress::before{
+  opacity: 1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 78%, var(--card)), var(--accent));
+}
+
+html.yansi-native .mobile-effort .effort-xhigh-wave{
+  display: none !important;
+}
+
+html.yansi-native .mobile-effort[data-level="xhigh"] .effort-caption strong{
+  color: var(--accent);
+}
+
+html.yansi-native .mobile-effort[data-level="xhigh"] .effort-scale span.active{
+  color: var(--text);
+}
+
+html.yansi-native .mobile-effort[data-level="xhigh"] .effort-knob{
+  background: var(--card);
+}
+
+html.yansi-native .mobile-effort[data-level="xhigh"] .effort-knob::after{
+  content: none;
+}
+
+html.yansi-native .course-grid > .item-shell,
+html.yansi-native .assignment-list > .item-shell {
+  animation: none !important;
+  overflow: visible;
+}
+
+html.yansi-native .briefing-card .briefing-head button svg{
+  transition: transform .18s ease;
+}
+
+html.yansi-native .agent-tool-card{
+  transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+
+html.yansi-native .library-index-slot{
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+html.yansi-native .library-index-slot .library-index-status{
+  margin: 0;
+  animation: nativeSoftFade .18s ease-out;
+}
+
+html.yansi-native .search-preparation > div{
+  margin-top: 8px;
+  animation: nativeSoftFade .2s ease-out;
+}
+
+html.yansi-native .sync-status-actions{
+  transition: opacity .18s ease, visibility .18s ease;
+}
+
+html.yansi-native .sync-message-slot .notice{
+  animation: nativeSoftFade .18s ease-out;
+}
+
+html.yansi-native .avatar-editor .avatar-crop,
+
+html.yansi-native .avatar-editor .avatar-empty,
+
+html.yansi-native .yansi-avatar-presets{
+  animation: nativeSoftFade .2s ease-out;
+}
+
+html.yansi-native .qr-art{
+  transition: opacity .18s ease;
+}
+
+html.yansi-native .crane-canvas-wrap{
+  position: relative;
+  z-index: 1;
+  transition: opacity .28s ease !important;
+}
+
+html.yansi-native .crane-steps-stage.crane-ready .crane-canvas-wrap{
+  animation: none !important;
+}

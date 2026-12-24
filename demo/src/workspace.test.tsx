@@ -1,6 +1,6 @@
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen} from '@testing-library/react';
-import {decodeWorkspace,initialWorkspace,shouldSplit,toggleWorkspace,navigateWorkspace,workspaceDisplay,phoneRotation} from './workspace';
+import {clampSplitRatio,decodeWorkspace,exitSplitKeep,initialWorkspace,loadSplitRatio,saveSplitRatio,shouldSplit,snapSplitRatio,toggleWorkspace,swapWorkspace,navigateWorkspace,workspaceDisplay,stableWorkspaceViewport} from './workspace';
 import {clampCrop} from './ImageCropper';
 import {StudyAiHub} from './StudyAiHub';
 import {useStudyAi} from './StudyAiHub';
@@ -22,6 +22,7 @@ describe('Pad workspace and assistant entry',()=>{
   it('keeps the other pane unchanged and starts split with a different companion',()=>{
     const state=decodeWorkspace({left:'courses',right:'courses',active:'right'});const dual=toggleWorkspace(state);expect(dual.left).toBe('assistant');expect(dual.right).toBe('courses');
     expect(navigateWorkspace(dual,'downloads')).toEqual({...dual,right:'downloads'});expect(toggleWorkspace(dual).active).toBe('right');
+    expect(swapWorkspace(dual)).toEqual({...dual,left:'courses',right:'assistant',active:'left'});
   });
   it('allows Pad split and phone landscape, without mistaking the keyboard for rotation',()=>{
     expect(workspaceDisplay(800,1024)).toEqual({tablet:true,canSplit:true});
@@ -48,14 +49,29 @@ describe('Pad workspace and assistant entry',()=>{
     expect(shouldSplit(1000,state,600,pad)).toBe(true);expect(state.active).toBe('right');
     expect(workspaceDisplay(850,320,{smallestWidthDp:393,landscape:false}).canSplit).toBe(false);
   });
-  it('leaves phone split on physical portrait rotation and keeps the focused page and companion',()=>{
+  it('temporarily switches to one pane in portrait and restores the saved split on landscape',()=>{
     const state=decodeWorkspace({enabled:true,active:'right',left:'recordings',right:'courses'});
-    expect(phoneRotation(state,{smallestWidthDp:393,landscape:false})).toEqual({...state,enabled:false});
-    expect(phoneRotation(state,{smallestWidthDp:393,landscape:true})).toBe(state);
-    expect(phoneRotation(state,{smallestWidthDp:800,landscape:false})).toBe(state);
-    expect(workspaceDisplay(852,280,{smallestWidthDp:393,landscape:true}).canSplit).toBe(false);
+    expect(shouldSplit(393,state,852,{smallestWidthDp:393,landscape:false})).toBe(false);
+    expect(shouldSplit(852,state,393,{smallestWidthDp:393,landscape:true})).toBe(true);
+    expect(state).toMatchObject({enabled:true,active:'right',left:'recordings',right:'courses'});
+  });
+  it('does not remount panes at keyboard height but responds to real resize',()=>{
+    const opening={width:852,height:420},keyboard={width:852,height:250},portrait={width:393,height:852};
+    expect(stableWorkspaceViewport(opening,keyboard,true)).toBe(opening);
+    expect(stableWorkspaceViewport(opening,keyboard,false)).toBe(keyboard);
+    expect(stableWorkspaceViewport(opening,portrait,true)).toBe(portrait);
   });
   it('bounds a crop on all edges so export cannot sample outside the image',()=>{
     const rect=clampCrop({x:-.2,y:.95,w:1.5,h:.8});expect(rect.x).toBe(0);expect(rect.x+rect.w).toBeLessThanOrEqual(1);expect(rect.y+rect.h).toBeLessThanOrEqual(1);expect(rect.h).toBeGreaterThan(0);
+  });
+  it('clamps, snaps and persists split-screen ratios and supports keeping either pane',()=>{
+    expect(clampSplitRatio(0.1)).toBe(0.3);
+    expect(clampSplitRatio(0.95)).toBe(0.7);
+    expect(snapSplitRatio(0.49)).toBe(0.5);
+    expect(snapSplitRatio(0.34)).toBe(0.333);
+    saveSplitRatio('s1',0.62);
+    expect(loadSplitRatio('s1')).toBe(0.62);
+    const state={enabled:true,left:'recordings' as const,right:'assistant' as const,active:'left' as const};
+    expect(exitSplitKeep(state,'right')).toEqual({enabled:false,left:'recordings',right:'assistant',active:'right'});
   });
 });

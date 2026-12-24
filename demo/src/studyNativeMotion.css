@@ -1,0 +1,242 @@
+html.yansi-native .camera-switch-badge{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 28, 32, 0.62);
+  color: #f5f7fa;
+  font-size: 11px;
+  pointer-events: none;
+  animation: nativeFadeIn 0.16s ease-out;
+}
+html.yansi-native .inline-player-stage{ position: relative; }
+html.yansi-native .player-toolbar button:disabled{ opacity: 0.55; }
+
+html.yansi-native .subtitle-check-slot{
+  flex: 0 0 35px;
+  width: 35px;
+  display: block;
+  align-self: stretch;
+  overflow: hidden;
+  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+html.yansi-native .subtitle-check-slot .subtitle-check{ margin: 14px 0 0 9px; }
+html.yansi-native .subtitle-selection-bar{ min-height: 46px; animation: nativeFadeIn 0.18s ease-out; transition: background-color 0.2s ease, border-color 0.2s ease; }
+html.yansi-native .subtitle-tools .text-button{ transition: color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease; border-radius: 8px; }
+html.yansi-native .subtitle-row.jump-target{
+  background-color: color-mix(in srgb, var(--accent) 20%, var(--card));
+  border-color: var(--accent-line, var(--accent));
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+html.yansi-native .slide-deck-page,
+
+html.yansi-native .slide-deck-page{ background: var(--surface-soft); }
+html.yansi-native .slide-deck-image-layer,
+
+html.yansi-native .slide-deck-image-layer{
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: slideDeckImageIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.yansi-native .slide-deck-loading,
+
+html.yansi-native .slide-deck-loading{ transition: opacity 0.18s ease; }
+
+html.yansi-native .lecture-questions-wrap{ animation: nativeFadeIn 0.2s ease-out; }
+html.yansi-native .lecture-questions-wrap .study-continuity{ margin: 6px 0; padding: 9px 10px; transition: background-color 0.2s ease, border-color 0.2s ease; }
+html.yansi-native .lecture-questions-wrap .lecture-question-dots{ flex-wrap: nowrap; overflow-x: auto; padding: 4px 0; gap: 5px; }
+html.yansi-native .lecture-questions-wrap .lecture-question-dots > button{ min-height: 28px; padding: 4px 9px; transition: background-color 0.16s ease, color 0.16s ease; }
+html.yansi-native .lecture-questions-wrap .lecture-question-tray{ padding: 2px 0; margin: 0; min-height: 30px; }
+html.yansi-native .lecture-questions-wrap .lecture-question-tray > summary{ min-height: 28px; padding: 4px 0; }
+html.yansi-native .lecture-questions-wrap .study-pinned{ transition: background-color 0.22s ease, border-color 0.22s ease; margin: 6px 0; }
+
+html.yansi-native .subtitle-export-error,
+
+html.yansi-native .subtitle-export-error{ animation: nativeFadeIn 0.18s ease-out; }
+html.yansi-native .subtitle-export-success{
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #2f9e63 35%, transparent);
+  background: color-mix(in srgb, #2f9e63 12%, var(--card));
+  color: var(--text);
+  animation: nativeFadeIn 0.2s ease-out;
+}
+html.yansi-native .subtitle-export-success > svg{ color: #2f9e63; flex: none; margin-top: 1px; }
+html.yansi-native .subtitle-export-success strong{ display: block; font-size: 13px; margin-bottom: 4px; }
+html.yansi-native .subtitle-export-success p{ margin: 0 0 8px; font-size: 12px; color: var(--muted); word-break: break-all; }
+
+html.yansi-native .document-preview-loading,
+
+html.yansi-native .document-preview-loading{
+  background: var(--bg, var(--surface-soft));
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+html.yansi-native .document-preview-loading.is-fading,
+
+html.yansi-native .document-preview-loading.is-fading{ opacity: 0; }
+html.yansi-native .document-reader .file-notes,
+
+html.yansi-native .document-reader .file-notes{ transition: background-color 0.2s ease, border-color 0.2s ease; }
+
+html.yansi-native .note-editor-surface,
+
+html.yansi-native .note-editor-surface{
+  min-height: 260px;
+  animation: nativeFadeIn 0.15s ease-out;
+}
+html.yansi-native .note-editor-surface textarea{ width: 100%; min-height: 230px; }
+html.yansi-native .note-editor-surface > label{ display: flex; flex-direction: column; gap: 6px; min-height: 260px; }
+
+html.yansi-native .note-skeleton,
+
+html.yansi-native .note-skeleton{ display: grid; gap: 10px; padding: 4px 0; }
+html.yansi-native .note-skeleton-card,
+
+html.yansi-native .note-skeleton-card{
+  height: 132px;
+  border-radius: 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  animation: noteSkeletonPulse 1.2s ease-in-out infinite alternate;
+}
+html.yansi-native .note-delete-slot,
+
+html.yansi-native .note-delete-slot{ position: relative; display: inline-block; width: 118px; height: 32px; flex: none; vertical-align: middle; }
+html.yansi-native .note-delete-layer,
+
+html.yansi-native .note-delete-layer{
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+html.yansi-native .note-delete-layer.is-hidden,
+
+html.yansi-native .note-delete-layer.is-hidden{ opacity: 0; pointer-events: none; transform: translateY(2px); }
+html.yansi-native .study-note-card footer,
+
+html.yansi-native .study-note-card footer{ align-items: center; }
+
+html.yansi-native .exam-task-hydrating{ min-height: 128px; animation: nativeFadeIn 0.2s ease-out; }
+html.yansi-native .exam-task-skeleton-line{
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  margin: 12px 0;
+  animation: noteSkeletonPulse 1.1s ease-in-out infinite alternate;
+}
+html.yansi-native .exam-task-skeleton-line.short{ width: 62%; }
+html.yansi-native .exam-task-question-stage{ animation: nativeFadeIn 0.2s ease-out; }
+html.yansi-native .exam-retest-confirm{
+  margin-top: 10px;
+  animation: nativeFadeIn 0.18s ease-out;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+html.yansi-native .submit-action-anchor,
+
+html.yansi-native .submit-action-anchor{ position: relative; }
+html.yansi-native .submit-confirm-pop,
+
+html.yansi-native .submit-confirm-pop{
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 10px 28px rgba(16, 24, 40, 0.14);
+  animation: nativePopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.yansi-native .submit-confirm-pop > span,
+
+html.yansi-native .submit-confirm-pop > span{ flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; }
+html.yansi-native .submit-confirm-pop > button,
+
+html.yansi-native .submit-confirm-pop > button{ flex: none; min-height: 32px; padding: 4px 10px; }
+html.yansi-native .resubmit-section .upload-zone,
+
+html.yansi-native .resubmit-section .upload-zone{ animation: nativeFadeIn 0.2s ease-out; min-height: 132px; }
+html.yansi-native .homework-progress-slot,
+
+html.yansi-native .homework-progress-slot{ min-height: 22px; }
+html.yansi-native .homework-progress,
+
+html.yansi-native .homework-progress{ display: flex; align-items: center; gap: 6px; min-height: 20px; margin: 4px 0; font-size: 12px; transition: opacity 0.2s ease; }
+html.yansi-native .homework-result-box,
+
+html.yansi-native .homework-result-box{
+  max-height: 360px;
+  overflow: auto;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+  border-radius: 12px;
+}
+html.yansi-native .homework-result-box.is-stale,
+
+html.yansi-native .homework-result-box.is-stale{ opacity: 0.55; filter: saturate(0.7); }
+
+html.yansi-native .mistake-analysis-body,
+
+html.yansi-native .mistake-analysis-body{
+  overflow: hidden;
+  transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+html.yansi-native .mistake-analysis-body.is-expanded,
+
+html.yansi-native .mistake-analysis-body.is-expanded{ max-height: 4000px; opacity: 1; }
+html.yansi-native .mistake-analysis-body.is-collapsed,
+
+html.yansi-native .mistake-analysis-body.is-collapsed{
+  max-height: 120px;
+  opacity: 0.88;
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+}
+html.yansi-native .yansi-mistake-card{ transition: background-color 0.2s ease, border-color 0.2s ease; }
+html.yansi-native .yansi-flashcard-answer{ animation: nativeFadeIn 0.2s ease-out; }
+
+@keyframes nativeFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nativePopIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes slideDeckImageIn {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+@keyframes noteSkeletonPulse {
+  from { opacity: 0.45; }
+  to { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.yansi-native .slide-deck-image-layer,
+
+  html.yansi-native .slide-deck-image-layer,
+
+  html.yansi-native .exam-task-question-stage,
+
+  html.yansi-native .note-editor-surface,
+
+  html.yansi-native .note-editor-surface{ animation: none; }
+}

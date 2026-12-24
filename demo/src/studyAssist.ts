@@ -25,11 +25,41 @@ export function lecturePayload(title:string,resourceId:string,courseId:string,po
   return{mode:'materials',args:{title,resourceId,courseId,positionMs,positionLabel:subtitleTime(positionMs),studyAssist:true,subtitleScope:'nearby',retainLectureFiles:true,lectureBackground:{title,resourceId,lines},sourceManifest:[{kind:'transcript',id:resourceId,title,fromMs,toMs},...(screenshot?[{kind:'image',id:`${resourceId}:${positionMs}`,title:`${title} · ${subtitleTime(positionMs)}`,positionMs}]:[])],contextLabel:selected.length?`${subtitleTime(selected[0].bg)}—${subtitleTime(positionMs)}`:'当前画面',text:selected.map(l=>`[${subtitleTime(l.bg)}](#video=${encodeURIComponent(resourceId)}&t=${Math.floor(l.bg/1000)}) ${l.res}`).join('\n'),timePoints:points,subtitleLines:selected,...(screenshot?{screenshot}:{})}};
 }
 const marker='<study_meta>';
-export function visibleAnswer(raw:string){const at=raw.indexOf(marker);if(at>=0)return raw.slice(0,at).trimEnd();for(let n=marker.length-1;n>0;n--)if(raw.endsWith(marker.slice(0,n)))return raw.slice(0,-n).trimEnd();return raw;}
+const ASSISTANT_OFFER_PREFIX=/^(?:请问)?(?:你|您)(?:想不想|要不要|需不需要|是否需要|希望|想要?)(?:进一步|再)?(?:知道|了解一下|看看)|^(?:(?:请问)?(?:你|您)(?:想不想|要不要|需不需要|是否需要|希望|想要?)?(?:让我|我)?|(?:请问)?(?:需要|要不要|想不想|是否需要|可否)(?:我|让我)|(?:我可以|我能|让我|由我))(?:再|先|继续|进一步)?(?:为你|为您|帮你|帮您|给你|给您)?/;
+const ASSISTANT_WH_START=/^(?:什么|为什么|为何|怎么|怎样|如何|哪|几|多少|是否)/;
+export function sanitizeFollowUpQuestion(raw:string):string{
+  let q=raw.trim().replace(/^[\s\-•*\d.、)）]+/,'').replace(/^(?:Q|问)\s*[:：]\s*/i,'').trim();
+  if(!q||q.length>180)return '';
+  const hadPrefix=ASSISTANT_OFFER_PREFIX.test(q);
+  if(hadPrefix){
+    q=q.replace(ASSISTANT_OFFER_PREFIX,'').trim();
+    q=q.replace(/^(?:来)?(?:吗|呢)\s*/,'').trim();
+    q=q.replace(/(?:，?\s*(?:好吗|行吗|可以吗|需要吗|要吗|对吗))*\s*(?:吗|呢)?[？?]*$/,'').trim();
+    q=q.replace(/[，,。；;：:\s]+$/,'').trim();
+    if(!q)return '';
+    if(ASSISTANT_WH_START.test(q)||/[什么为什么怎么如何谁哪]$/.test(q))q+='？';
+  }
+  return q.slice(0,180);
+}
+export function visibleAnswer(raw:string){
+  let out=raw.replace(/<study_meta>[\s\S]*?<\/study_meta>/gi,'');
+  const openRe=/<study_meta\b[^>]*>/gi;
+  let lastOpen=-1,match:RegExpExecArray|null;
+  while((match=openRe.exec(out)))lastOpen=match.index;
+  if(lastOpen>=0){
+    const tail=out.slice(lastOpen),openEnd=tail.indexOf('>');
+    const afterOpen=openEnd>=0?tail.slice(openEnd+1):'';
+    const jsonLike=/^(?:[{\[\],:\s]|"(?:[^"\\]|\\.)*(?:"|$))*$/.test(afterOpen);
+    if(tail.length<4000&&jsonLike&&!/\n\s*\n/.test(afterOpen))out=out.slice(0,lastOpen).trimEnd();
+  }
+  for(let n=marker.length-1;n>0;n--)if(out.endsWith(marker.slice(0,n)))return out.slice(0,-n).trimEnd();
+  return out.replace(/\n{3,}/g,'\n\n').trimEnd();
+}
 export function parseStudyAnswer(raw:string,payload:AiPayload){
-  const answer=visibleAnswer(raw),at=raw.indexOf(marker);let questions:string[]=[],symbols:StudySymbol[]=[];
-  if(at>=0)try{const end=raw.indexOf('</study_meta>',at);const meta=JSON.parse(raw.slice(at+marker.length,end>=0?end:undefined));
-    if(Array.isArray(meta.questions))questions=Array.from(new Set<string>(meta.questions.filter((q:unknown)=>typeof q==='string'&&q.trim()&&q.length<=180))).slice(0,3);
+  const answer=visibleAnswer(raw);let questions:string[]=[],symbols:StudySymbol[]=[];
+  const blocks=[...raw.matchAll(/<study_meta>([\s\S]*?)<\/study_meta>/gi)].map(m=>m[1]);
+  for(const block of blocks)try{const meta=JSON.parse(block);
+    if(Array.isArray(meta.questions))questions=Array.from(new Set<string>([...questions,...meta.questions.filter((q:unknown):q is string=>typeof q==='string').map(sanitizeFollowUpQuestion).filter(Boolean)])).slice(0,3);
     const background=payload.args.lectureBackground as {resourceId?:string;lines?:SubtitleLine[]}|undefined;
     const sources=[String(payload.args.text||''),...(background?.resourceId===payload.args.resourceId&&Array.isArray(background?.lines)?background.lines.map(l=>l.res):[]),...(Array.isArray(payload.args.documents)?payload.args.documents.filter(d=>d&&typeof d.text==='string').map(d=>d.text as string):[])];
     if(Array.isArray(meta.symbols))symbols=meta.symbols.filter((s:StudySymbol)=>s&&typeof s.symbol==='string'&&s.symbol.length>0&&s.symbol.length<=60&&typeof s.meaning==='string'&&s.meaning.length<=400&&typeof s.evidence==='string'&&s.evidence.length>=4&&s.evidence.length<=300&&sources.some(source=>source.includes(s.evidence))).slice(0,12).map((s:StudySymbol)=>({...s,positionMs:Number(payload.args.positionMs)||0}));

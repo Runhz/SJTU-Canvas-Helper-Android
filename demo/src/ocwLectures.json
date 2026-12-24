@@ -1,0 +1,492 @@
+[
+  {
+    "assignmentId": "a7",
+    "courseId": "net",
+    "lectureTitle": "分组交换与数据报首部",
+    "teacher": "Hari Balakrishnan",
+    "course": "6.02 · 2012 秋",
+    "url": "https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/resources/lecture-17-packet-switching/",
+    "name": "Lecture 17: Packet Switching",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a7-6b57ccb4882c.mp4",
+    "durationSec": 3007.957,
+    "chapters": [
+      {
+        "title": "分组转发",
+        "at": 257,
+        "frame": "a7-f3daf7e93866.jpg"
+      },
+      {
+        "title": "路由选择",
+        "at": 762,
+        "frame": "a7-676c7b4f549e.jpg"
+      },
+      {
+        "title": "数据报首部",
+        "at": 1543,
+        "frame": "a7-9d20e3073e0b.jpg"
+      },
+      {
+        "title": "交换机排队",
+        "at": 2407,
+        "frame": "a7-ad96ddc28a1e.jpg"
+      }
+    ],
+    "captions": "a7-3dc97fbc916c.json"
+  },
+  {
+    "assignmentId": "a5",
+    "courseId": "net",
+    "lectureTitle": "以太网与介质访问控制",
+    "teacher": "Hari Balakrishnan",
+    "course": "6.02 · 2012 秋",
+    "url": "https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/resources/lecture-18-mac-protocols/",
+    "name": "Lecture 18: MAC Protocols",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a5-d323be01b29d.mp4",
+    "durationSec": 3218.795,
+    "chapters": [
+      {
+        "title": "以太网",
+        "at": 139,
+        "frame": "a5-678404392861.jpg"
+      },
+      {
+        "title": "共享介质上的冲突",
+        "at": 389,
+        "frame": "a5-cbfb484cf17d.jpg"
+      },
+      {
+        "title": "ALOHA 协议",
+        "at": 1466,
+        "frame": "a5-a0498965fad1.jpg"
+      },
+      {
+        "title": "冲突与吞吐量",
+        "at": 2012,
+        "frame": "a5-425cb1446d14.jpg"
+      }
+    ],
+    "captions": "a5-e1a9b2390150.json"
+  },
+  {
+    "assignmentId": "a1",
+    "courseId": "net",
+    "lectureTitle": "TCP 与可靠传输",
+    "teacher": "Hari Balakrishnan",
+    "course": "6.02 · 2012 秋",
+    "url": "https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/resources/lecture-21-reliable-transport/",
+    "name": "Lecture 21: Reliable Transport",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a1-fa985e2eec64.mp4",
+    "durationSec": 3008.448,
+    "chapters": [
+      {
+        "title": "TCP 的工作目标",
+        "at": 321,
+        "frame": "a1-81ae4e463231.jpg"
+      },
+      {
+        "title": "超时重传",
+        "at": 805,
+        "frame": "a1-d1571a847e22.jpg"
+      },
+      {
+        "title": "往返时延",
+        "at": 1173,
+        "frame": "a1-be2b802449ab.jpg"
+      },
+      {
+        "title": "滑动窗口",
+        "at": 2387,
+        "frame": "a1-8a3a8bf4bced.jpg"
+      }
+    ],
+    "captions": "a1-08026aba0fff.json"
+  },
+  {
+    "assignmentId": "a2",
+    "courseId": "math",
+    "lectureTitle": "连续随机变量的均值与方差",
+    "teacher": "John Tsitsiklis",
+    "course": "RES.6-012 · 2018 春",
+    "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/means-variances/",
+    "name": "08.4 Means & Variances",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a2-ac04706a1cf2.mp4",
+    "durationSec": 416.241,
+    "chapters": [
+      {
+        "title": "期望",
+        "at": 10,
+        "frame": "a2-09babfd458c0.jpg"
+      },
+      {
+        "title": "用积分计算期望",
+        "at": 50,
+        "frame": "a2-24272c092428.jpg"
+      },
+      {
+        "title": "方差",
+        "at": 304,
+        "frame": "a2-f3f0ae418687.jpg"
+      },
+      {
+        "title": "方差的计算",
+        "at": 371,
+        "frame": "a2-640a7197cf2d.jpg"
+      }
+    ],
+    "captions": "a2-6f4dc1ace1dc.json"
+  },
+  {
+    "assignmentId": "a6",
+    "courseId": "math",
+    "lectureTitle": "联合概率密度",
+    "teacher": "John Tsitsiklis",
+    "course": "RES.6-012 · 2018 春",
+    "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/joint-pdfs/",
+    "name": "09.7 Joint PDFs",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a6-6d2bc7b9fe61.mp4",
+    "durationSec": 557.186,
+    "chapters": [
+      {
+        "title": "联合分布",
+        "at": 23,
+        "frame": "a6-3739e8d9731e.jpg"
+      },
+      {
+        "title": "概率密度",
+        "at": 101,
+        "frame": "a6-2a24575f1dea.jpg"
+      },
+      {
+        "title": "联合密度函数",
+        "at": 312,
+        "frame": "a6-a1a5823fa6d1.jpg"
+      },
+      {
+        "title": "区域与概率",
+        "at": 397,
+        "frame": "a6-042ac6b8d592.jpg"
+      }
+    ],
+    "captions": "a6-4f237884cd09.json"
+  },
+  {
+    "assignmentId": "a8",
+    "courseId": "math",
+    "lectureTitle": "总体方差未知时的均值置信区间",
+    "teacher": "John Tsitsiklis",
+    "course": "RES.6-012 · 2018 春",
+    "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/confidence-intervals-for-the-mean-when-the-variance-is-unknown/",
+    "name": "20.7 Confidence Intervals for the Mean, When the Variance is Unknown",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a8-8d17038b7777.mp4",
+    "durationSec": 372.077,
+    "chapters": [
+      {
+        "title": "样本与总体",
+        "at": 8,
+        "frame": "a8-51a6ccf420f7.jpg"
+      },
+      {
+        "title": "样本估计",
+        "at": 141,
+        "frame": "a8-f548ec369d8b.jpg"
+      },
+      {
+        "title": "构造区间",
+        "at": 245,
+        "frame": "a8-16c8186858ed.jpg"
+      },
+      {
+        "title": "正态分布假设",
+        "at": 315,
+        "frame": "a8-176b2e068351.jpg"
+      }
+    ],
+    "captions": "a8-95497d870aec.json"
+  },
+  {
+    "assignmentId": "a9",
+    "courseId": "os",
+    "lectureTitle": "进程上下文与地址空间",
+    "teacher": "Chris Terman",
+    "course": "6.004 · 2017 春",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/resources/contexts-4-57-/",
+    "name": "Contexts",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a9-f55f904a8110.mp4",
+    "durationSec": 297.108,
+    "chapters": [
+      {
+        "title": "进程上下文",
+        "at": 0,
+        "frame": "a9-7a9ba595d11a.jpg"
+      },
+      {
+        "title": "虚拟地址",
+        "at": 63,
+        "frame": "a9-8c3d1104ddc7.jpg"
+      },
+      {
+        "title": "保存寄存器",
+        "at": 133,
+        "frame": "a9-0ec5973be53e.jpg"
+      },
+      {
+        "title": "上下文与地址空间",
+        "at": 181,
+        "frame": "a9-758a8edc9d0b.jpg"
+      }
+    ],
+    "captions": "a9-e5ff010efabe.json"
+  },
+  {
+    "assignmentId": "a10",
+    "courseId": "os",
+    "lectureTitle": "虚拟内存与缺页处理",
+    "teacher": "Chris Terman",
+    "course": "6.004 · 2017 春",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/resources/basics-of-virtual-memory-12-19-/",
+    "name": "Basics of Virtual Memory",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a10-244a62a65e65.mp4",
+    "durationSec": 739.647,
+    "chapters": [
+      {
+        "title": "页表",
+        "at": 42,
+        "frame": "a10-466a02dd2051.jpg"
+      },
+      {
+        "title": "缺页异常",
+        "at": 310,
+        "frame": "a10-59b0229adea8.jpg"
+      },
+      {
+        "title": "页面置换",
+        "at": 405,
+        "frame": "a10-e2b342d7f8a0.jpg"
+      },
+      {
+        "title": "替换策略",
+        "at": 555,
+        "frame": "a10-6341e1beddb8.jpg"
+      }
+    ],
+    "captions": "a10-33b524793ec1.json"
+  },
+  {
+    "assignmentId": "a4",
+    "courseId": "ml",
+    "lectureTitle": "梯度下降的几何直觉",
+    "teacher": "Gilbert Strang",
+    "course": "18.065 · 2018 春",
+    "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/resources/lecture-22-gradient-descent-downhill-to-a-minimum/",
+    "name": "Lecture 22: Gradient Descent: Downhill to a Minimum",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a4-02418e72df9b.mp4",
+    "durationSec": 3163.05,
+    "chapters": [
+      {
+        "title": "凸性",
+        "at": 67,
+        "frame": "a4-d087b0324884.jpg"
+      },
+      {
+        "title": "寻找极小值",
+        "at": 977,
+        "frame": "a4-46841db9f374.jpg"
+      },
+      {
+        "title": "梯度下降",
+        "at": 2023,
+        "frame": "a4-e3d9c34a0cc8.jpg"
+      },
+      {
+        "title": "步长与学习率",
+        "at": 2106,
+        "frame": "a4-a9ce78fb641b.jpg"
+      }
+    ],
+    "captions": "a4-a6b4424886a7.json"
+  },
+  {
+    "assignmentId": "a11",
+    "courseId": "ml",
+    "lectureTitle": "交叉验证与过拟合",
+    "teacher": "Eric Grimson",
+    "course": "6.0002 · 2016 秋",
+    "url": "https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016/resources/lecture-10-understanding-experimental-data-cont/",
+    "name": "Lecture 10: Understanding Experimental Data (cont.)",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a11-6b1b42ab5500.mp4",
+    "durationSec": 3032.832,
+    "chapters": [
+      {
+        "title": "训练数据",
+        "at": 1132,
+        "frame": "a11-51268f058d64.jpg"
+      },
+      {
+        "title": "过拟合",
+        "at": 1458,
+        "frame": "a11-04e97d8153b4.jpg"
+      },
+      {
+        "title": "交叉验证",
+        "at": 2290,
+        "frame": "a11-bcc2d29f3024.jpg"
+      },
+      {
+        "title": "测试集",
+        "at": 2753,
+        "frame": "a11-2e45c4136e08.jpg"
+      }
+    ],
+    "captions": "a11-ef90d4f9f068.json"
+  },
+  {
+    "assignmentId": "a12",
+    "courseId": "ml",
+    "lectureTitle": "习题课 · 怎样找到支持向量",
+    "teacher": "Mark Seifter",
+    "course": "6.034 · 2010 秋",
+    "url": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/resources/mega-recitation-5-support-vector-machines/",
+    "name": "Mega-Recitation 5: Support Vector Machines",
+    "captionLabel": "中英双语 · 中文机译",
+    "file": "a12-b4107144f904.mp4",
+    "durationSec": 2992.294,
+    "chapters": [
+      {
+        "title": "拉格朗日乘子",
+        "at": 72,
+        "frame": "a12-36fca0551cb0.jpg"
+      },
+      {
+        "title": "支持向量",
+        "at": 170,
+        "frame": "a12-e3bb1c356d6c.jpg"
+      },
+      {
+        "title": "决策边界",
+        "at": 380,
+        "frame": "a12-d033b9a7443c.jpg"
+      },
+      {
+        "title": "求解系数",
+        "at": 1784,
+        "frame": "a12-02a0d5637f82.jpg"
+      }
+    ],
+    "captions": "a12-ab194608e88c.json"
+  },
+  {
+    "assignmentId": "a16",
+    "courseId": "ctrl",
+    "lectureTitle": "一阶与二阶系统的瞬态响应",
+    "teacher": "James K. Roberge",
+    "course": "RES.6-010 · 2013 春",
+    "url": "https://ocw.mit.edu/courses/res-6-010-electronic-feedback-systems-spring-2013/resources/lecture-3-introduction-to-systems-with-dynamics/",
+    "name": "Lecture 3: Introduction to Systems with Dynamics",
+    "captionLabel": "中英双语 · 中文机译 · 英文自动转写",
+    "file": "a16-4e027e2b9f71.mp4",
+    "durationSec": 3005.035,
+    "chapters": [
+      {
+        "title": "一阶系统",
+        "at": 376,
+        "frame": "a16-ba09b4e3b82c.jpg"
+      },
+      {
+        "title": "二阶系统",
+        "at": 1204,
+        "frame": "a16-c1f3a6e4e4b9.jpg"
+      },
+      {
+        "title": "阻尼",
+        "at": 1525,
+        "frame": "a16-30ca54a23497.jpg"
+      },
+      {
+        "title": "超调与阶跃响应",
+        "at": 1759,
+        "frame": "a16-2ceccfdf30d7.jpg"
+      }
+    ],
+    "captions": "a16-31f68966ca87.json"
+  },
+  {
+    "assignmentId": "a17",
+    "courseId": "ctrl",
+    "lectureTitle": "反馈稳定性与劳斯判据",
+    "teacher": "James K. Roberge",
+    "course": "RES.6-010 · 2013 春",
+    "url": "https://ocw.mit.edu/courses/res-6-010-electronic-feedback-systems-spring-2013/resources/lecture-4-stability/",
+    "name": "Lecture 4: Stability",
+    "captionLabel": "中英双语 · 中文机译 · 英文自动转写",
+    "file": "a17-7024ab40d0d9.mp4",
+    "durationSec": 2497.429,
+    "chapters": [
+      {
+        "title": "稳定性的定义",
+        "at": 91,
+        "frame": "a17-8418b256c110.jpg"
+      },
+      {
+        "title": "系统稳定性分析",
+        "at": 693,
+        "frame": "a17-ccef08630f3b.jpg"
+      },
+      {
+        "title": "特征多项式",
+        "at": 1468,
+        "frame": "a17-7d85bfd0b36e.jpg"
+      },
+      {
+        "title": "劳斯判据",
+        "at": 1610,
+        "frame": "a17-e466cc39694f.jpg"
+      }
+    ],
+    "captions": "a17-220d81d2712e.json"
+  },
+  {
+    "assignmentId": "a18",
+    "courseId": "ctrl",
+    "lectureTitle": "稳定裕度与反馈补偿",
+    "teacher": "James K. Roberge",
+    "course": "RES.6-010 · 2013 春",
+    "url": "https://ocw.mit.edu/courses/res-6-010-electronic-feedback-systems-spring-2013/resources/lecture-8-compensation/",
+    "name": "Lecture 8: Compensation",
+    "captionLabel": "中英双语 · 中文机译 · 英文自动转写",
+    "file": "a18-1cd161d688df.mp4",
+    "durationSec": 2764.203,
+    "chapters": [
+      {
+        "title": "补偿的目的",
+        "at": 55,
+        "frame": "a18-34d19807deaf.jpg"
+      },
+      {
+        "title": "稳定裕度",
+        "at": 836,
+        "frame": "a18-1176a58aa017.jpg"
+      },
+      {
+        "title": "相位裕度",
+        "at": 1477,
+        "frame": "a18-6b60c148f589.jpg"
+      },
+      {
+        "title": "超前补偿",
+        "at": 1898,
+        "frame": "a18-7d522dda5da6.jpg"
+      }
+    ],
+    "captions": "a18-9ed39014c6ed.json"
+  }
+]

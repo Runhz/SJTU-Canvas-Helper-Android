@@ -50,5 +50,20 @@ describe('durable learning library',()=>{
     expect(loadLinks('student',recording)).toHaveLength(2);expect(loadLinks('other',recording)).toEqual([]);
     expect(loadLinks('student',{...recording,id:'202'})).toEqual([]);
   });
+  it('keeps a newer note and saves a stale editor draft as a conflict copy',async()=>{
+    const scope='note-conflict';await saveNote({id:'shared-note',scope,courseId:'7',title:'初稿',body:'原始内容',updatedAt:0});
+    const snapshot=(await listNotes(scope))[0];
+    await saveNote({...snapshot,title:'甲窗口修改',body:'甲的内容',updatedAt:snapshot.updatedAt});
+    await saveNote({...snapshot,title:'乙窗口修改',body:'乙的内容',updatedAt:snapshot.updatedAt});
+    const notes=await listNotes(scope);
+    expect(notes).toHaveLength(2);
+    expect(notes.find(note=>note.id==='shared-note')).toMatchObject({title:'甲窗口修改',body:'甲的内容'});
+    expect(notes.find(note=>note.id!=='shared-note')).toMatchObject({title:'乙窗口修改（冲突副本）',body:'乙的内容'});
+  });
+  it('returns noteId and courseId for ordinary conversation notes without file or recording metadata',async()=>{
+    const scope='plain-note-search';await saveNote({id:'plain-note',scope,courseId:'signals',title:'对话提炼',body:'奈奎斯特采样定理的条件',updatedAt:0});
+    const [hit]=await searchLibrary(scope,'奈奎斯特',new AbortController().signal);
+    expect(hit).toMatchObject({kind:'note',id:'plain-note',noteId:'plain-note',courseId:'signals'});
+  });
 });
 function fileDocumentIdForTest(scope:string,fileId:string){return JSON.stringify([scope,'file',fileId])}

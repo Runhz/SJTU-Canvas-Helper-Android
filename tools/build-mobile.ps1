@@ -22,6 +22,11 @@ if ($ToolboxRoot) {
     $env:TEMP=Join-Path $ToolboxRoot 'temp'; $env:TMP=$env:TEMP
     New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
 }
+# Optional per-build temp directory for isolated builds on Windows.
+if ($env:CANVAS_ANDROID_BUILD_TEMP) {
+    $buildTemp=New-Item -ItemType Directory -Force -Path $env:CANVAS_ANDROID_BUILD_TEMP
+    $env:TEMP=$buildTemp.FullName; $env:TMP=$env:TEMP
+}
 if (!$env:ANDROID_HOME) { $env:ANDROID_HOME=$env:ANDROID_SDK_ROOT }
 if (!(Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Set JAVA_HOME to JDK 17.' }
 if (!(Test-Path -LiteralPath "$env:ANDROID_HOME\platforms\android-36")) { throw 'Set ANDROID_HOME and install SDK platform 36.' }

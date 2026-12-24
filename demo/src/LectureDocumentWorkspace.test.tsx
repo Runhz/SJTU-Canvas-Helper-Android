@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 vi.mock('./runtime',async original=>({...await original<typeof import('./runtime')>(),NATIVE:true,native:vi.fn(),api:vi.fn()}));
 import * as runtime from './runtime';
 import {LectureDocumentWorkspace} from './LectureDocumentWorkspace';
@@ -20,6 +20,16 @@ describe('movable lecture document',()=>{
     const ask=vi.fn();render(<LectureDocumentWorkspace scope="desk-b" pane="left" recording={recording} course={course} loadFiles={vi.fn()} lines={[{bg:190000,ed:196000,res:'电压有限时，电流连续。'},{bg:210000,ed:216000,res:'后面的结论'}]} onAi={ask}><div>录播</div></LectureDocumentWorkspace>);
     fireEvent.click(screen.getByRole('button',{name:'打开课件'}));fireEvent.click(await screen.findByRole('button',{name:/电路课件.pptx/}));await waitFor(()=>expect((screen.getByRole('button',{name:'截图提问'}) as HTMLButtonElement).disabled).toBe(false));fireEvent.click(screen.getByRole('button',{name:'截图提问'}));
     await waitFor(()=>expect(ask).toHaveBeenCalledWith('电路课件.pptx',{mode:'materials',args:expect.objectContaining({file:{id:42},resourceId:'canvas:201',positionMs:195000,text:expect.stringContaining('电压有限'),timePoints:[190,195],forceModal:true})}));expect(ask.mock.calls[0][1].args.text).not.toContain('后面的结论');expect(ask.mock.calls[0][1].args.lectureBackground.lines).toHaveLength(2);
+  });
+  it('captures only the clicked pane when both previews have the same file',async()=>{
+    const left=vi.fn(),right=vi.fn(),props={scope:'desk-split',recording,course,loadFiles:vi.fn()};
+    render(<><LectureDocumentWorkspace {...props} pane="left" onAi={left}><div>左</div></LectureDocumentWorkspace><LectureDocumentWorkspace {...props} pane="right" onAi={right}><div>右</div></LectureDocumentWorkspace></>);
+    for(let i=0;i<2;i++){fireEvent.click(screen.getAllByRole('button',{name:'打开课件'})[0]);fireEvent.click(await screen.findByRole('button',{name:/电路课件.pptx/}));}
+    await waitFor(()=>expect(screen.getAllByRole<HTMLButtonElement>('button',{name:'截图提问'}).every(b=>!b.disabled)).toBe(true));
+    const rightId=vi.mocked(runtime.native).mock.calls.find(([method,args])=>method==='embedDocument'&&args?.pane==='right')?.[1]?.id;
+    const windows=screen.getAllByRole('region',{name:'课件小窗'});fireEvent.click(within(windows[1]).getByRole('button',{name:'课件截图提问'}));
+    await waitFor(()=>expect(right).toHaveBeenCalledOnce());expect(left).not.toHaveBeenCalled();
+    expect(vi.mocked(runtime.native).mock.calls.filter(([method])=>method==='captureDocument')).toEqual([['captureDocument',{id:rightId}]]);
   });
   it('clamps movable windows after both horizontal and vertical system resizing',()=>{
     const box=clampFloating({x:1100,y:700,width:600,height:600},393,280);expect(box).toEqual({x:8,y:8,width:377,height:264});expect(clampFloating({...box,x:-500,y:-500,width:100,height:100},800,600)).toEqual({x:8,y:8,width:280,height:220});

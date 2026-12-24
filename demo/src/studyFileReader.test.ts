@@ -4,7 +4,7 @@ vi.mock('./studyAttachments',async original=>({...await original<typeof import('
 import * as runtime from './runtime';
 import {prepareSource} from './studyAttachments';
 import {clearDocumentEvidence} from './documentEvidence';
-import {readQuestionMaterials,requestedPdfPages} from './studyFileReader';
+import {locatePdfPagesByQuestion,readQuestionMaterials,requestedPdfPages} from './studyFileReader';
 const payload={mode:'file',args:{file:{id:42},fileName:'测试课件.pdf',courseId:'7'}};
 beforeEach(async()=>{vi.clearAllMocks();await Promise.all(['["account","identity"]','["a","i"]','["recover","i"]','["version-check","i"]'].map(scope=>clearDocumentEvidence(scope)));vi.mocked(runtime.native).mockImplementation(async method=>(method==='studyStageForAi'?{path:'/private/source'}:method==='documentInfo'?{pages:20}:method==='documentPage'?{image:'data:image/jpeg;base64,YQ=='}:{}) as never);vi.mocked(runtime.readPreparedFile).mockResolvedValue({name:'测试课件.pdf',text:'[PDF 第 9 页]\n惟一知识点：离散变换'});});
 it('supplies actual document text, page receipts and a bounded page image',async()=>{
@@ -69,4 +69,53 @@ it('does not combine old text with a newly downloaded file version',async()=>{
  vi.mocked(runtime.native).mockImplementation(async(method)=>{if(method==='documentPage')throw Error('文件已丢失，请重新下载');return {} as never});
  vi.mocked(prepareSource).mockResolvedValueOnce({id:'file:42:new:100',name:'测试课件.pdf'} as never);
  await expect(readQuestionMaterials(first,'["version-check","i"]',new AbortController().signal,vi.fn(),'第9页')).rejects.toThrow('课件版本已更新');
+});
+
+it('auto-locates relevant PDF pages from text layer and renders their images on demand',async()=>{
+ vi.mocked(runtime.readPreparedFile).mockResolvedValue({name:'测试课件.pdf',text:'[PDF 第 1 页]\n目录与课程安排\n\n[PDF 第 9 页]\n惟一知识点：离散变换与频谱泄漏\n\n[PDF 第 14 页]\n拉普拉斯变换收敛域图解'});
+ const autoResult=await readQuestionMaterials(payload,'["account","identity"]',new AbortController().signal,vi.fn(),'解释一下离散变换的原理');
+ const autoDoc=(autoResult.args.documents as {images:{page:number}[];coverage:string}[])[0];
+ expect(autoDoc.images.map(i=>i.page)).toEqual([9]);
+ expect(autoDoc.coverage).toContain('自动定位第 9 页');
+ expect(runtime.native).toHaveBeenCalledWith('documentPage',expect.objectContaining({page:8,width:1000}));
+
+ const explicitNext=await readQuestionMaterials(autoResult,'["account","identity"]',new AbortController().signal,vi.fn(),'第 3 页呢');
+ expect((explicitNext.args.documents as {images:{page:number}[]}[])[0].images.map(i=>i.page)).toEqual([3]);
+
+ const genericFollowUp=await readQuestionMaterials(explicitNext,'["account","identity"]',new AbortController().signal,vi.fn(),'继续解释');
+ expect((genericFollowUp.args.documents as {images:{page:number}[]}[])[0].images.map(i=>i.page)).toEqual([3]);
+
+ const multiPageText='[PDF 第 2 页]\n信号采样定理\n\n[PDF 第 5 页]\n信号采样混叠与奈奎斯特频率\n\n[PDF 第 8 页]\n采样混叠谱分析\n\n[PDF 第 12 页]\n采样定理习题\n\n[PDF 第 15 页]\n完全无关的附录';
+ expect(locatePdfPagesByQuestion(multiPageText,'信号采样混叠怎么回事',20).length).toBeLessThanOrEqual(3);
+});
+
+it('reads a raster course image through the page renderer without calling the text parser',async()=>{
+ await clearDocumentEvidence('["image","i"]');
+ const imagePayload={mode:'file',args:{file:{id:77},fileName:'课堂截图.png',courseId:'7'}};
+ const result=await readQuestionMaterials(imagePayload,'["image","i"]',new AbortController().signal,vi.fn());
+ const doc=(result.args.documents as {text:string;images:{page:number}[];coverage:string}[])[0];
+ expect(runtime.readPreparedFile).not.toHaveBeenCalled();
+ expect(runtime.native).toHaveBeenCalledWith('documentPage',expect.objectContaining({page:0,width:1000}));
+ expect(doc.text).toBe('');
+ expect(doc.images.map(image=>image.page)).toEqual([1]);
+ expect(doc.coverage).toContain('未执行 OCR');
+});
+
+it('explains unsupported local archive and legacy formats instead of silently failing',async()=>{
+ const zipPayload={mode:'file',args:{file:{id:88},fileName:'课程资料.zip',courseId:'7'}};
+ await expect(readQuestionMaterials(zipPayload,'["zip","i"]',new AbortController().signal,vi.fn())).rejects.toThrow('暂不解压课程 ZIP');
+ expect(runtime.readPreparedFile).not.toHaveBeenCalled();
+ const legacyPayload={mode:'file',args:{file:{id:89},fileName:'旧讲义.doc',courseId:'7'}};
+ await expect(readQuestionMaterials(legacyPayload,'["legacy","i"]',new AbortController().signal,vi.fn())).rejects.toThrow('另存为 .docx');
+});
+
+it('records DOCX coverage limits in the source manifest',async()=>{
+ await clearDocumentEvidence('["docx","i"]');
+ vi.mocked(runtime.readPreparedFile).mockResolvedValueOnce({name:'讲义.docx',text:'[阅读范围：DOCX 正文与表格文字]\n实验步骤'});
+ const docxPayload={mode:'file',args:{file:{id:78},fileName:'讲义.docx',courseId:'7'}};
+ const result=await readQuestionMaterials(docxPayload,'["docx","i"]',new AbortController().signal,vi.fn());
+ const doc=(result.args.documents as {coverage:string;text:string}[])[0];
+ expect(doc.text).toContain('实验步骤');
+ expect(doc.coverage).toContain('未读取页眉');
+ expect(doc.coverage).toContain('自动编号');
 });

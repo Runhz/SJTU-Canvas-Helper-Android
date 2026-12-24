@@ -17,11 +17,11 @@ import android.widget.LinearLayout
 class FullscreenControls(context:Context,onAction:(String)->Unit):LinearLayout(context){
     private val buttons=linkedMapOf<String,Action>()
     init{
-        orientation=HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(Color.rgb(24,25,27))
-        val gap=(8*resources.displayMetrics.density).toInt();setPadding(gap,gap/2,gap,gap/2)
+        orientation=HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;background=GradientDrawable().apply{setColor(0xe81c1917.toInt());cornerRadius=(18*resources.displayMetrics.density);setStroke((1*resources.displayMetrics.density).toInt(),0x33f5efe6)};elevation=(8*resources.displayMetrics.density)
+        val gap=(4*resources.displayMetrics.density).toInt();setPadding(gap,gap/2,gap,gap/2)
         for((id,label)in listOf("playPause" to "播放或暂停","speed" to "播放速度","camera" to "切换机位","dual" to "双机位","captions" to "显示或隐藏字幕","capture" to "截图提问","exit" to "退出全屏")){
             val button=Action(context,id).apply{contentDescription=label;isClickable=true;isFocusable=true;setOnClickListener{onAction(id)}}
-            buttons[id]=button;addView(button,LayoutParams(0,(48*resources.displayMetrics.density).toInt(),1f))
+            buttons[id]=button;addView(button,LayoutParams((44*resources.displayMetrics.density).toInt(),(36*resources.displayMetrics.density).toInt()))
         }
     }
     fun update(playing:Boolean,speed:Float,dual:Boolean,multiple:Boolean){
@@ -34,9 +34,9 @@ class FullscreenControls(context:Context,onAction:(String)->Unit):LinearLayout(c
     private class Action(context:Context,val kind:String):View(context){
         var paused=true;var caption="1×";var highlight=false
         private val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{strokeWidth=1.8f;style=Paint.Style.STROKE;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND}
-        init{background=RippleDrawable(ColorStateList.valueOf(0x304b73f4),null,GradientDrawable().apply{setColor(Color.WHITE);cornerRadius=16*resources.displayMetrics.density})}
-        override fun onDraw(canvas:Canvas){super.onDraw(canvas);val dp=resources.displayMetrics.density;val size=24*dp
-            canvas.save();canvas.translate((width-size)/2,(height-size)/2);canvas.scale(dp,dp);paint.color=if(highlight)Color.rgb(158,177,255)else Color.rgb(242,243,245)
+        init{background=RippleDrawable(ColorStateList.valueOf(0x33e58662),null,GradientDrawable().apply{setColor(Color.TRANSPARENT);cornerRadius=12*resources.displayMetrics.density})}
+        override fun onDraw(canvas:Canvas){super.onDraw(canvas);val dp=resources.displayMetrics.density;val size=21*dp
+            canvas.save();canvas.translate((width-size)/2,(height-size)/2);canvas.scale(dp,dp);paint.color=if(highlight)Color.rgb(229,134,98)else Color.rgb(247,243,236)
             fun line(vararg xy:Float){val p=Path();p.moveTo(xy[0],xy[1]);var i=2;while(i<xy.size){p.lineTo(xy[i],xy[i+1]);i+=2};canvas.drawPath(p,paint)}
             when(kind){
                 "speed"->{paint.style=Paint.Style.FILL;paint.textAlign=Paint.Align.CENTER;paint.textSize=15f;canvas.drawText(caption,12f,17f,paint);paint.style=Paint.Style.STROKE}

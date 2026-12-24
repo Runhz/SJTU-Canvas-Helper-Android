@@ -1,8 +1,20 @@
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {deleteConversation,listConversations,newConversation,saveConversation,savedPayload,reuseDocumentPayload} from './chatHistory';
-import {readWorkspaceRecord} from './workspaceStore';
+import {listWorkspaceRecords,readWorkspaceRecord} from './workspaceStore';
 beforeEach(async()=>{await listConversations('unused');localStorage.clear();});
 describe('local conversations',()=>{
+  it('signals when an interrupted response is finalized rather than still streaming', async () => {
+    const row = { ...newConversation('stream-status', '中断回归', { mode: 'agent', args: {} }), interrupted: true };
+    const saved = vi.fn();
+    window.addEventListener('canvas-conversation-saved', saved);
+    try {
+      await saveConversation(row, { streaming: true });
+      await saveConversation(row);
+      expect(saved.mock.calls.map(([event]) => event.detail.streaming)).toEqual([true, false]);
+    } finally {
+      window.removeEventListener('canvas-conversation-saved', saved);
+    }
+  });
   it('preserves intact messages while cleaning malformed metadata and duplicate legacy anchors',async()=>{
     const row=newConversation('legacy-metadata','旧记录',{mode:'materials',args:{text:'正文'}});
     const turn={id:'first',messageIndex:0,payload:row.payload,status:'open',createdAt:1};
@@ -68,5 +80,39 @@ describe('local conversations',()=>{
   });
   it('keeps bundle source IDs while discarding authentication and download URLs',()=>{
     expect(savedPayload({mode:'materials',args:{files:[{id:12,name:'中文课件.pptx',courseId:'4',url:'https://private.test',headers:{Authorization:'secret'}},null],headers:{Cookie:'secret'}}})).toEqual({mode:'materials',args:{files:[{id:12,name:'中文课件.pptx',courseId:'4'}]}});
+  });
+  it('persists a deletion tombstone, removes the legacy key, and blocks stale saves after restart',async()=>{
+    const row=newConversation('tombstone-scope','应删除',{mode:'agent',args:{}});row.draft='旧版本';
+    await saveConversation(row);
+    localStorage.setItem(`canvas-chat-v1:${row.scope}:${row.id}`,JSON.stringify({...row,title:'旧键回声'}));
+    await deleteConversation(row.scope,row.id);
+    expect(localStorage.getItem(`canvas-chat-v1:${row.scope}:${row.id}`)).toBeNull();
+    expect(await readWorkspaceRecord(row.scope,'androidStudyConversationDeletion',row.id)).toBe(true);
+    await saveConversation({...row,draft:'迟到保存'});
+    expect(await listConversations(row.scope)).toEqual([]);
+    expect(await listWorkspaceRecords<boolean>(row.scope,'androidStudyConversationDeletion')).toHaveLength(1);
+  });
+  it('keeps newer messages and non-empty drafts when another window writes a stale prefix',async()=>{
+    const base=newConversation('multi-window','同一会话',{mode:'agent',args:{}});base.messages=[{role:'user',content:'问题'}];base.draft='窗口甲草稿';base.updatedAt=100;
+    await saveConversation(base);
+    await saveConversation({...base,messages:[...base.messages,{role:'assistant',content:'完整回答'}],draft:'新草稿',updatedAt:200});
+    await saveConversation({...base,draft:'',title:'窗口乙旧标题',updatedAt:150});
+    const rows=await listConversations(base.scope);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].messages).toHaveLength(2);
+    expect(rows[0].draft).toBe('新草稿');
+    expect(rows[0].messages[1].content).toBe('完整回答');
+  });
+  it('preserves divergent same-ID conversations as a deterministic conflict copy',async()=>{
+    const base=newConversation('chat-conflict','同一标题',{mode:'agent',args:{}});base.messages=[{role:'user',content:'同一问题'}];base.updatedAt=100;
+    await saveConversation({...base,messages:[...base.messages,{role:'assistant',content:'甲窗口回答'}],updatedAt:150});
+    await saveConversation({...base,messages:[...base.messages,{role:'assistant',content:'乙窗口回答'}],updatedAt:200,title:'乙窗口'});
+    await saveConversation({...base,messages:[...base.messages,{role:'assistant',content:'乙窗口回答'}],updatedAt:200,title:'乙窗口'});
+    const rows=await listConversations(base.scope);
+    expect(rows).toHaveLength(2);
+    expect(rows.find(row=>row.id===base.id)?.messages[1].content).toBe('乙窗口回答');
+    const copy=rows.find(row=>row.id!==base.id)!;
+    expect(copy.title).toContain('冲突副本');
+    expect(copy.messages[1].content).toBe('甲窗口回答');
   });
 });

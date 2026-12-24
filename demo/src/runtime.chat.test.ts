@@ -10,6 +10,9 @@ describe('conversation context transport',()=>{
   });
   it('routes model reasoning separately and does not send old reasoning back as answer text',async()=>{
     const reasoning=vi.fn();await ai('materials',{text:'PDF 正文'},'解释',()=>{},[{role:'assistant',content:'结论',reasoning:'不应重发的思考'}],{onReasoning:reasoning});
-    const args=invoke.mock.calls.at(-1)![1];args.onReasoning.onmessage('服务返回的思考片段');expect(reasoning).toHaveBeenCalledWith('服务返回的思考片段');expect(args.messages[0]).toEqual({role:'assistant',content:'结论'});
+    const args=invoke.mock.calls.filter(([name])=>name==='ai_chat').at(-1)![1];
+    const lifecycle=invoke.mock.calls.filter(([name,p])=>name==='native_call'&&p.method==='taskState'&&p.args.key===args.requestId).map(([,p])=>p.args.action);
+    expect(lifecycle).toEqual(['start','done']);
+    args.onReasoning.onmessage('服务返回的思考片段');expect(reasoning).toHaveBeenCalledWith('服务返回的思考片段');expect(args.messages[0]).toEqual({role:'assistant',content:'结论'});
   });
 });

@@ -1,5 +1,5 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 vi.mock('./runtime',()=>({NATIVE:true,native:vi.fn(),recordingTracks:vi.fn()}));
 import * as runtime from './runtime';
 import {InlinePlayer} from './InlinePlayer';
@@ -7,12 +7,15 @@ const recording:runtime.Recording={id:'7',courseId:'1',materialsId:2,source:'can
 beforeEach(()=>{vi.clearAllMocks();vi.mocked(runtime.native).mockImplementation(async method=>method==='playerStatus'?{resourceId:'canvas:7',opened:true,positionMs:10000,speed:1.5,camera:1}:{} as never);vi.mocked(runtime.recordingTracks).mockResolvedValue([{url:'https://example.test/video',headers:{}}]);vi.stubGlobal('requestAnimationFrame',(f:()=>void)=>setTimeout(f,0));vi.stubGlobal('cancelAnimationFrame',clearTimeout);});
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 describe('retained native player',()=>{
-  it('accepts a fullscreen screenshot from this lesson only and removes the listener on leave',()=>{
-    const onScreenshot=vi.fn(),view=render(<InlinePlayer recording={recording} notify={()=>{}} obscured={false} onScreenshot={onScreenshot}/>);
-    const detail={resourceId:'canvas:7',image:'data:image/jpeg;base64,YWJj',positionMs:65000};
-    window.dispatchEvent(new CustomEvent('canvas-player-question',{detail:{...detail,resourceId:'canvas:8'}}));expect(onScreenshot).not.toHaveBeenCalled();
-    window.dispatchEvent(new CustomEvent('canvas-player-question',{detail}));expect(onScreenshot).toHaveBeenCalledWith(detail.image,65000);
-    view.unmount();window.dispatchEvent(new CustomEvent('canvas-player-question',{detail}));expect(onScreenshot).toHaveBeenCalledTimes(1);
+  it('routes a fullscreen screenshot only to the owning pane, even with the same lesson on both sides',async()=>{
+    const left=vi.fn(),right=vi.fn(),view=render(<><div aria-label="左侧"><InlinePlayer recording={recording} notify={()=>{}} obscured={false} onScreenshot={left}/></div><div aria-label="右侧"><InlinePlayer recording={recording} notify={()=>{}} obscured={false} onScreenshot={right}/></div></>);
+    for(const pane of ['左侧','右侧']){const local=within(screen.getByLabelText(pane));fireEvent.click(local.getByRole('button',{name:'播放本堂课'}));await local.findByRole('button',{name:'放大全屏'});}
+    const [leftOpen,rightOpen]=vi.mocked(runtime.native).mock.calls.filter(([method])=>method==='embedPlayer');
+    const ownerId=rightOpen[1]?.ownerId;expect(ownerId).not.toBe(leftOpen[1]?.ownerId);
+    const detail={resourceId:'canvas:7',ownerId,image:'data:image/jpeg;base64,YWJj',positionMs:65000};
+    window.dispatchEvent(new CustomEvent('canvas-player-question',{detail:{...detail,resourceId:'canvas:8'}}));expect(right).not.toHaveBeenCalled();
+    window.dispatchEvent(new CustomEvent('canvas-player-question',{detail}));expect(right).toHaveBeenCalledWith(detail.image,65000);expect(left).not.toHaveBeenCalled();
+    view.unmount();window.dispatchEvent(new CustomEvent('canvas-player-question',{detail}));expect(right).toHaveBeenCalledTimes(1);
   });
   it('hides and pauses via layout when leaving, then reuses the same native player',async()=>{
     const props={recording,notify:vi.fn()};const view=render(<InlinePlayer {...props} obscured={false}/>);

@@ -22,7 +22,10 @@ class StudyPreviewViewport(context:Context,private val content:View,passThrough:
     private val density=resources.displayMetrics.density
     init{clipChildren=true;clipToPadding=true;setBackgroundColor(Color.rgb(235,238,243));addView(content,LayoutParams(-1,-1));contentDescription="课件预览，双指缩放，放大后拖动"}
     private fun apply(){x=PreviewGeometry.pan(x,width.toFloat(),zoom);y=PreviewGeometry.pan(y,height.toFloat(),zoom);content.pivotX=width/2f;content.pivotY=height/2f;content.scaleX=zoom;content.scaleY=zoom;content.translationX=x;content.translationY=y;label?.text="${(zoom*100).roundToInt()}%"+(if(compactControls)""else" · 适合")}
-    fun fit(){zoom=1f;x=0f;y=0f;apply()}
+    val scale get()=zoom
+    fun setScale(value:Float){zoom=PreviewGeometry.zoom(value);recenter()}
+    fun recenter(){x=0f;y=0f;apply()}
+    fun fit(){setScale(1f)}
     fun controls(compact:Boolean=false):LinearLayout=LinearLayout(context).apply{
         compactControls=compact
         gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(Color.rgb(249,250,252))

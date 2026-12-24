@@ -1,0 +1,246 @@
+
+@keyframes panels-soft-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html.yansi-native .modal-overlay.is-nested-overlay,
+
+html.yansi-native .modal-overlay.tablet-choice-popover,
+
+html.yansi-native .modal-overlay.is-nested-overlay,
+
+html.yansi-native .modal-overlay.tablet-choice-popover{
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(20, 18, 16, .24) !important;
+}
+
+html.yansi-native.has-study-dock .native-runtime .app-shell {
+  width: calc(100% - var(--study-dock-width,456px)) !important;
+}
+html.yansi-native.has-study-dock .native-runtime .app-shell,
+
+html.yansi-native.yansi-dock-closing .app-shell{
+  transition: width .22s cubic-bezier(.22,1,.36,1), margin-right .22s cubic-bezier(.22,1,.36,1);
+}
+html.yansi-native .study-chat-dock{
+  transition: width .24s cubic-bezier(.22,1,.36,1), height .24s cubic-bezier(.22,1,.36,1), top .24s cubic-bezier(.22,1,.36,1), left .24s cubic-bezier(.22,1,.36,1), right .24s cubic-bezier(.22,1,.36,1), bottom .24s cubic-bezier(.22,1,.36,1), border-radius .24s ease, box-shadow .24s ease;
+}
+html.yansi-native .study-chat-dock.is-expanded{
+  position: fixed !important;
+  top: 8px !important;
+  left: 8px !important;
+  right: 8px !important;
+  bottom: 8px !important;
+  width: auto !important;
+  height: calc(100dvh - 16px) !important;
+  max-width: none !important;
+  max-height: none !important;
+  z-index: 120 !important;
+  box-shadow: 0 18px 54px rgba(22, 18, 14, .22);
+}
+html.yansi-native .study-chat-dock.is-expanded > .study-chat{
+  flex: 1;
+  min-height: 0;
+}
+
+html.yansi-native .model-picker-slot{
+  min-height: 46px;
+  transition: background-color .18s ease;
+}
+html.yansi-native .model-picker-slot.has-models{
+  animation: panels-soft-fade .2s ease;
+}
+html.yansi-native .model-test-dock{
+  position: relative;
+}
+html.yansi-native .model-test-result{
+  max-height: 200px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 8px 0;
+}
+
+html.yansi-native .download-card{
+  animation: panels-soft-fade .2s ease;
+}
+html.yansi-native .download-progress > i{
+  transition: width 1.2s linear !important;
+}
+html.yansi-native .download-open-hint{
+  transition: opacity .18s ease;
+}
+html.yansi-native .download-retry-btn{
+  width: 84px;
+  min-width: 84px;
+  flex: 0 0 84px;
+  display: inline-flex !important;
+  justify-content: center;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease !important;
+}
+html.yansi-native .download-retry-btn > span{
+  display: inline-block;
+  white-space: nowrap;
+  transition: opacity .16s ease;
+}
+html.yansi-native .download-retry-btn.is-confirming{
+  color: var(--accent, #a52d3d) !important;
+  border-color: var(--accent-line, currentColor) !important;
+  background: var(--accent-soft, rgba(165, 45, 61, .08)) !important;
+}
+
+html.yansi-native .recordings-drill,
+
+html.yansi-native .recording-episode-list{
+  transition: opacity .22s ease;
+}
+html.yansi-native .recordings-drill.is-stale,
+
+html.yansi-native .recording-episode-list.is-stale{
+  opacity: .5;
+  pointer-events: none;
+}
+html.yansi-native .recording-status-slot{
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  margin: 4px 0;
+}
+html.yansi-native .recording-inline-status{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted, #888);
+}
+html.yansi-native .recordings-inner > .recording-inline-status{
+  margin: 8px 0 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-soft, rgba(0, 0, 0, .04));
+}
+html.yansi-native .subtitle-export-more{
+  position: relative;
+}
+html.yansi-native .subtitle-export-menu{
+  position: absolute !important;
+  right: 0 !important;
+  top: calc(100% + 6px) !important;
+  bottom: auto !important;
+  z-index: 80 !important;
+  max-height: 180px;
+  overflow-y: auto;
+  box-shadow: 0 10px 26px rgba(28, 25, 23, .16);
+  animation: panels-soft-fade .14s ease;
+}
+html.yansi-native .subtitle-panel-keepalive[hidden]{
+  display: none !important;
+}
+html.yansi-native .material-skeleton{
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--surface-soft, rgba(0, 0, 0, .04));
+  color: var(--muted, #888);
+}
+
+html.yansi-native .learning-materials .underlined-tabs > button,
+
+html.yansi-native .underlined-tabs > button{
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease !important;
+}
+html.yansi-native .underlined-tabs > button::after{
+  transition: transform .2s ease, opacity .2s ease !important;
+}
+html.yansi-native .ms-bottom-bar .ms-add,
+
+html.yansi-native .ms-add{
+  transition: background-color .16s ease, transform .14s ease, opacity .16s ease !important;
+}
+html.yansi-native .native-download-actions > button{
+  transition: background-color .16s ease, color .16s ease, transform .14s ease, border-color .16s ease !important;
+}
+
+html.yansi-native .appearance-picker > button{
+  min-height: 44px;
+  flex: 1 1 0;
+  transition: background-color .16s ease, color .16s ease, transform .14s ease;
+}
+html.yansi-native .schedule-reminder-toggle{
+  transition: color .18s ease, opacity .18s ease, background-color .18s ease;
+}
+html.yansi-native .schedule-reminder-notice{
+  margin: 6px 0 0;
+}
+html.yansi-native .schedule-manage-row{
+  max-height: 120px;
+  overflow: hidden;
+  transition: background-color .18s ease, opacity .2s ease, max-height .2s ease, padding .2s ease, border-color .2s ease;
+}
+html.yansi-native .schedule-manage-row.is-removing{
+  opacity: 0;
+  max-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom-color: transparent !important;
+  pointer-events: none;
+}
+html.yansi-native .account-dirty-hint{
+  display: block;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+html.yansi-native .connection-banner-shell{
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms ease, opacity 220ms ease;
+}
+html.yansi-native .connection-banner-shell.is-offline{
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+html.yansi-native .connection-banner-shell > .connection-banner-inner{
+  min-height: 0;
+  overflow: hidden;
+}
+html.yansi-native .connection-banner-shell .connection-banner{
+  margin: 0;
+  border-radius: 0;
+}
+html.yansi-native .tablet-layout > .connection-banner-shell{
+  grid-column: 2;
+  grid-row: 2;
+  z-index: 2;
+}
+html.yansi-native .tablet-layout:has(.mobile-float-nav) > .connection-banner-shell{
+  grid-column: 1 !important;
+}
+
+@media (hover: none) {
+  html.yansi-native .download-card:hover,
+
+  html.yansi-native .recording-episode-card:hover,
+
+  html.yansi-native .model-picker-slot .choice-trigger:hover,
+
+  html.yansi-native .native-form .button:hover,
+
+  html.yansi-native .native-download-actions > button:hover,
+
+  html.yansi-native .download-retry-btn:hover{
+    filter: none;
+    transform: none;
+  }
+  html.yansi-native .native-download-actions > button:hover,
+
+  html.yansi-native .download-retry-btn:hover{
+    background-color: var(--card, #fff);
+  }
+  html.yansi-native .download-retry-btn.is-confirming:hover{
+    background-color: var(--accent-soft, rgba(165, 45, 61, .08)) !important;
+  }
+}

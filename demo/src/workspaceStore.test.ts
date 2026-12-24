@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
-import {deleteWorkspaceRecords,deleteWorkspaceRecordsForScopePrefixes,deleteWorkspaceSnapshot,readWorkspaceRecord,readWorkspaceSnapshot,writeWorkspaceRecord,writeWorkspaceSnapshot} from './workspaceStore';
+import {deleteWorkspaceRecords,deleteWorkspaceRecordsForScopePrefixes,deleteWorkspaceSnapshot,readWorkspaceRecord,readWorkspaceSnapshot,subscribeWorkspaceChanges,updateWorkspaceRecord,writeWorkspaceRecord,writeWorkspaceSnapshot,type WorkspaceChange} from './workspaceStore';
 
 beforeEach(async()=>{localStorage.clear();await new Promise<void>(resolve=>{const request=indexedDB.deleteDatabase('canvas-workspace-store');request.onsuccess=request.onerror=request.onblocked=()=>resolve()})});
 afterEach(()=>localStorage.clear());
@@ -58,5 +58,33 @@ describe('workspace store',()=>{
     expect(await readWorkspaceRecord('canvas-lecture-v1:account-a:right','uiState','value')).toBeUndefined();
     expect(await readWorkspaceRecord('canvas-chat-window-v2:account-a:dock','uiState','value')).toBeUndefined();
     expect(await readWorkspaceRecord('canvas-lecture-v1:account-b:right','uiState','value')).toEqual({recording:'other'});
+  });
+  it('serializes concurrent read-modify-write updates without losing fields',async()=>{
+    const updates=Array.from({length:24},(_,index)=>updateWorkspaceRecord<{count:number;log:number[]}>('counter-scope','counter','one',current=>({count:(current?.count||0)+1,log:[...(current?.log||[]),index]})));
+    await Promise.all(updates);
+    expect(await readWorkspaceRecord('counter-scope','counter','one')).toEqual({count:24,log:Array.from({length:24},(_,index)=>index)});
+  });
+  it('allows an atomic updater to delete a record and falls back locally without IndexedDB',async()=>{
+    await updateWorkspaceRecord('atomic-delete','note','one',()=>({body:'初稿'}));
+    expect(await updateWorkspaceRecord('atomic-delete','note','one',()=>undefined)).toBeUndefined();
+    expect(await readWorkspaceRecord('atomic-delete','note','one')).toBeUndefined();
+    const available=indexedDB;vi.stubGlobal('indexedDB',undefined);
+    try{
+      await updateWorkspaceRecord<{value:number}>('fallback-update','note','one',current=>({value:(current?.value||0)+1}));
+      await updateWorkspaceRecord<{value:number}>('fallback-update','note','one',current=>({value:(current?.value||0)+1}));
+      expect(await readWorkspaceRecord('fallback-update','note','one')).toEqual({value:2});
+      await updateWorkspaceRecord('fallback-update','note','one',()=>undefined);
+      expect(await readWorkspaceRecord('fallback-update','note','one')).toBeUndefined();
+    }finally{vi.stubGlobal('indexedDB',available);vi.unstubAllGlobals();}
+  });
+  it('broadcasts committed changes to same-window subscribers with scope and kind filters',async()=>{
+    const changes:WorkspaceChange[]=[];
+    const unsubscribe=subscribeWorkspaceChanges(change=>changes.push(change),{scope:'notify-scope',kind:'note'});
+    try{
+      await updateWorkspaceRecord('notify-scope','note','one',()=>({body:'已更新'}));
+      await writeWorkspaceRecord('other-scope','note','other',{body:'不应通知'});
+      await updateWorkspaceRecord('notify-scope','other','one',()=>({value:1}));
+      expect(changes).toEqual([{scope:'notify-scope',kind:'note',id:'one',source:'local'}]);
+    }finally{unsubscribe();}
   });
 });

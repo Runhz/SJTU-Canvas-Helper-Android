@@ -1,0 +1,292 @@
+/* Web-only handset layout. The Android runtime and desktop sidebar keep their own geometry. */
+.yansi-handset .yansi-phone-main {display:contents}
+.yansi-handset .restore-wide-view {display:none}
+.yansi-handset .phone-web-view,.yansi-handset .restore-wide-view {
+  align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--line);
+  color:var(--text);background:var(--surface);border-radius:16px;font-size:14px;
+}
+.yansi-handset .phone-web-view {display:flex;width:100%;margin:12px 0}
+.phone-web-view svg:last-child {margin-left:auto}
+@media(min-width:760px) and (min-height:501px), (min-width:961px) {
+  .study-workspace.yansi-handset {display:block;position:relative;width:min(100%,460px);margin:auto;height:100dvh;
+    transform:translateZ(0);box-shadow:0 0 40px #341c1115;background:var(--bg)}
+  .yansi-handset .restore-wide-view {display:flex;position:absolute;left:calc(100% + 10px);top:18px;white-space:nowrap;padding:12px}
+}
+.yansi-handset .web-tablet-fullscreen .app-shell:not(.reader-focus) .app-content:not(.is-assistant-tab) {
+  padding:16px 14px calc(100px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:100px;
+}
+.yansi-handset .web-tablet-fullscreen .app-shell .is-assistant-tab {
+  padding:0 0 calc(76px + env(safe-area-inset-bottom))!important;
+}
+.yansi-handset .app-content .yansi-real-reconnect-banner {
+  margin:0 52px 12px 0!important;display:flex!important;flex-wrap:wrap;gap:2px 10px;
+  padding:7px 10px!important;align-items:center;
+}
+.yansi-handset .is-assistant-tab .yansi-real-reconnect-banner {margin:8px 66px 0 12px!important}
+.yansi-handset .yansi-real-reconnect-banner>div {flex:1 0 calc(100% - 30px)!important;font-size:12px;line-height:1.45}
+.yansi-handset .yansi-real-reconnect-banner button {font-size:12px;padding:3px 0;min-height:26px}
+.yansi-handset .app-shell .agent-embedded>.agent-topbar {
+  padding:8px 68px 8px 8px!important;gap:3px!important;min-height:60px;align-items:center;
+}
+.yansi-handset .yansi-real-reconnect-banner + .assistant-workspace .agent-topbar {padding-right:10px!important}
+.yansi-handset .agent-topbar .yansi-topbar-mode-wrap {flex:1 1 auto!important;min-width:0;max-width:none!important}
+.yansi-handset .agent-topbar .yansi-topbar-mode-btn {max-width:100%!important;min-width:0;padding:0 8px;gap:4px;height:34px}
+.yansi-handset .agent-topbar .agent-topbar-actions {flex:none;gap:0!important}
+.yansi-handset .agent-topbar .icon-button {width:36px!important;min-width:36px!important;height:38px!important}
+.yansi-handset .agent-topbar .chat-more-popover {right:0;max-width:calc(100vw - 94px);max-height:min(360px,46dvh);overflow:auto}
+.yansi-handset .agent-topbar .yansi-topbar-mode-menu {max-width:calc(100vw - 66px);max-height:50dvh;overflow:auto}
+.yansi-handset .agent-embedded.study-chat>.ai-messages {padding-inline:15px!important;min-width:0}
+.yansi-handset .agent-embedded .study-question-bubble {max-width:88%;overflow-wrap:anywhere}
+.yansi-handset .agent-embedded .rich-answer {font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+.yansi-handset .rich-table-wrap {max-width:100%;overflow-x:auto}
+.yansi-handset .rich-table-wrap table {min-width:max-content}
+.yansi-handset .rich-table-wrap :is(th,td) {max-width: min(240px,65vw);overflow-wrap:anywhere;white-space:normal}
+.yansi-handset .agent-welcome-hero .agent-pillar-chips {grid-template-columns:minmax(0,1fr);gap:6px}
+.yansi-handset .agent-welcome-hero .agent-pillar-chip {padding:9px 12px}
+.yansi-handset .agent-embedded>.agent-composer-shell {width:100%!important;padding:0 12px!important;box-sizing:border-box}
+.yansi-handset .agent-context-pills {flex-wrap:nowrap!important;overflow-x:auto;min-height:36px}
+.yansi-handset .agent-context-pills>* {flex:none}
+.yansi-handset .study-chat .agent-composer-shell .study-compose {border-radius:20px!important}
+.yansi-handset .study-chat .agent-composer-shell .yansi-unified-composer {padding:8px 10px!important}
+.yansi-handset .study-chat .agent-composer-shell .study-chat-input {font-size:16px!important;line-height:22px!important}
+.yansi-handset .study-chat .study-chat-input::placeholder {font-size:14px;text-overflow:ellipsis}
+.yansi-handset .yansi-composer-bar {position:relative;gap:4px}
+.yansi-handset .yansi-composer-bar .yansi-composer-tools {display:flex;flex-wrap:wrap;gap:5px;width:100%;min-width:0}
+.yansi-handset .yansi-composer-tools>.yansi-bar-pill {max-width:47%;height:30px;min-width:0;flex:0 1 auto}
+.yansi-handset .yansi-composer-tools::before {content:"";flex-basis:100%;height:0;order:1;margin-top:-5px}
+.yansi-handset .yansi-composer-tools>:not(.yansi-bar-pill) {order:2}
+.yansi-handset .yansi-composer-tools .yansi-bar-icon {height:32px;width:34px}
+.yansi-handset .web-files>header {padding-right:54px;position:relative;display:block}
+.yansi-handset .web-files>header>button {position:absolute;top:44px;right:0}
+.yansi-handset .web-files>header p {max-width:calc(100% - 24px);line-height:1.55}
+.yansi-handset .web-files-tools>div {overflow-x:auto;max-width:100%}
+.yansi-handset .web-files-tools>div>button {flex:none}
+.yansi-handset .courses-toolbar {display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px!important;align-items:center}
+.yansi-handset .courses-toolbar .term-filter {grid-column:1/-1;width:calc(100% - 56px)!important;max-width:320px;margin:0}
+.yansi-handset .courses-toolbar .search-field {min-width:0!important;width:100%!important;max-width:none}
+.yansi-handset .courses-toolbar .local-filters {margin:0}
+.yansi-handset .courses-toolbar .local-filters button {min-height:40px}
+.yansi-handset .app-content :is(.course-grid,.recording-course-grid) {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.yansi-handset .app-content :is(.course-card,.recording-course-card) {
+  padding:16px 13px!important;border-radius:18px!important;min-height:0!important;gap:8px;
+}
+.yansi-handset .course-card .course-card-top {min-height:22px;flex-wrap:wrap;gap:4px;padding-right:22px}
+.yansi-handset .course-card-top .course-code {margin:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.yansi-handset .app-content :is(.course-card h2,.recording-course-card strong) {
+  font-size:17px!important;line-height:1.4;min-height:2.8em;margin:4px 0!important;overflow-wrap:anywhere;
+}
+.yansi-handset .app-content .course-card-bottom {padding-top:10px;gap:6px;flex-wrap:wrap}
+.yansi-handset .recording-course-card span:last-child {font-size:11px;line-height:1.5}
+.yansi-handset .app-content .overview-card {padding:16px!important;border-radius:20px}
+.yansi-handset .overview-card .overview-main {display:grid;grid-template-columns:minmax(0,1fr) 48%;gap:8px;margin:8px 0}
+.yansi-handset .overview-main .crane-steps-widget {max-width:100%;width:100%;min-width:0}
+.yansi-handset .overview-card .overview-footer,.yansi-handset .timeline-head-compact {flex-wrap:wrap;gap:8px}
+.yansi-handset .app-content .recording-detail .back-button {margin:0 0 12px}
+.yansi-handset .recording-detail .recording-study-actions {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.yansi-handset .recording-study-actions button {min-height:36px;justify-content:center}
+.yansi-handset .underlined-tabs {overflow-x:auto;scrollbar-width:none}
+.yansi-handset .underlined-tabs button {flex-shrink:0;white-space:nowrap}
+@media(max-width:359px) {
+  .yansi-handset .agent-topbar .icon-button {width:31px!important;min-width:31px!important}
+  .yansi-handset .agent-topbar .yansi-topbar-mode-btn {font-size:11px;padding:0 5px}
+  .yansi-handset .agent-topbar .yansi-mode-dot {display:none}
+  .yansi-handset .course-grid .item-shell .item-menu {right:6px;top:9px}
+  .yansi-handset .courses-toolbar .search-field {padding:0 8px}
+  .yansi-handset .timeline-head-compact>.segmented {width:100%}
+}
+
+  .study-workspace.yansi-handset .web-tablet-fullscreen .agent-embedded .study-compose:not(.yansi-unified-composer) .compose-main {width:100%!important;flex:1 1 100%!important;align-self:stretch;min-width:0}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .study-compose-input {min-width:0;flex:1}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .agent-embedded .study-compose:not(.yansi-unified-composer) {display:flex!important;flex-direction:column!important;align-items:stretch!important}
+@media(max-height:520px) {
+  .study-workspace.yansi-handset .web-tablet-fullscreen .agent-topbar {padding-block:4px!important;min-height:46px!important}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .yansi-minimal-hero {padding-block:6px}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .yansi-minimal-hero .agent-welcome-logo {display:none}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .yansi-minimal-hero h2 {margin:0;font-size:17px}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .agent-embedded .ai-messages {padding-block:4px!important}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .agent-composer-shell .study-compose {padding-block:6px!important}
+  .study-workspace.yansi-handset .web-tablet-fullscreen .agent-context-pills {flex-wrap:nowrap!important;overflow-x:auto}
+}
+
+@media(min-width:760px) {
+  .yansi-handset.workspace-phone:has(.yansi-theme-ink-toggle) .bottom-nav {
+    position:fixed!important;left:calc(66px + env(safe-area-inset-left))!important;
+    bottom:calc(10px + env(safe-area-inset-bottom))!important;top:auto!important;
+    width:calc(100% - 76px - env(safe-area-inset-left) - env(safe-area-inset-right))!important;
+    margin:0!important;transform:none!important;
+  }
+  .yansi-handset .app-shell:not(.reader-focus) .is-assistant-tab {height:100%!important}
+  .yansi-handset .yansi-dot-anchor {right:7px!important;top:5px!important}
+  .yansi-handset .app-shell .agent-embedded>.agent-topbar {padding-right:80px!important}
+}
+@media(max-height:520px) and (min-width:560px) {
+  .yansi-handset .yansi-composer-bar .yansi-composer-tools {flex-wrap:nowrap}
+  .yansi-handset .yansi-composer-tools::before {display:none}
+  .yansi-handset .yansi-composer-tools>.yansi-bar-pill {max-width:27%}
+  .yansi-handset .agent-embedded .agent-composer-shell .study-chat-input {min-height:26px!important;height:28px}
+  .yansi-handset .app-shell .agent-embedded>.agent-topbar {padding-right:82px!important}
+  .yansi-handset .agent-embedded .ai-messages {scroll-padding-bottom:0}
+  .yansi-handset .app-shell .is-assistant-tab {padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+
+.yansi-handset .app-content .file-row .file-info .file-name-title {
+  font-size:14px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;
+}
+.yansi-handset .app-content .file-row .file-info>span:last-child,
+.yansi-handset .app-content .file-row-actions .text-button,
+.yansi-handset .app-content .recording-detail .recording-study-actions button {font-size:12px}
+.yansi-handset .file-row-actions .icon-button {min-width:34px;min-height:38px}
+.yansi-handset .file-row-hit,.yansi-handset .file-row .file-info {min-width:0}
+
+/* Keep the dock on the same motion presets as the appearance selector. */
+.yansi-handset .app-shell:not(.tablet-layout) .bottom-nav>button {
+  position:relative;isolation:isolate;gap:2px;padding:2px 0;background:transparent!important;
+}
+.yansi-handset .app-shell:not(.tablet-layout) .bottom-nav>button>span {background:transparent!important;box-shadow:none!important}
+.yansi-handset .app-shell:not(.tablet-layout) .bottom-nav>button strong {font-size:11px!important;line-height:15px;font-weight:550}
+.yansi-handset .bottom-nav .phone-nav-thumb {
+  position:absolute;inset:0;z-index:-1;border-radius:14px;background:var(--accent-soft);pointer-events:none;
+}
+.yansi-handset .app-shell .app-content :is(button,input,select,textarea) {font-family:inherit}
+.yansi-handset .app-content :is(.search-field input,.yansi-subtitle-finder-inputs input,.web-files-tools input) {
+  min-width:0;width:100%;font-size:16px!important;font-weight:400!important;letter-spacing:normal;line-height:1.4;
+}
+.yansi-handset .app-content input::placeholder,.yansi-handset .app-content textarea::placeholder {
+  font-size:14px!important;font-weight:400!important;letter-spacing:normal;color:var(--muted);opacity:1;
+}
+.yansi-handset .app-content .search-field {min-height:42px;gap:8px}
+.yansi-handset .search-field svg {flex:none}
+.yansi-handset .app-content :is(.profile-card .text-button,.text-button.tiny,.local-filters button,.chat-message-meta,
+  .recording-card-code,.yansi-memory-recall-pill,.settings-section-label,.empty p,.privacy-note small,.web-files .text-button) {
+  font-size:12px!important;line-height:1.5;
+}
+.yansi-handset .app-content .empty h3 {font-size:15px;line-height:1.45}
+.yansi-handset .profile-card>.text-button {white-space:nowrap;width:max-content!important;max-width:100%;padding:7px 10px}
+.yansi-handset .appearance-picker {grid-template-columns:1fr 1fr 1.3fr;gap:3px;padding:5px}
+.yansi-handset .appearance-picker button {min-width:0;white-space:nowrap;padding-inline:3px;gap:4px;font-size:13px}
+.yansi-handset .app-content .progress-scene-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.yansi-handset .progress-scene-title-row strong {white-space:nowrap;flex:none;font-size:14px}
+.yansi-handset .progress-scene-card-meta small {font-size:13px;line-height:1.55;display:block;overflow:visible}
+.yansi-handset .app-content .settings-group button small {font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.yansi-handset .app-content .settings-group button>div {min-width:0}
+.yansi-handset .settings-group button>svg {flex:none}
+.yansi-handset .app-content .course-card h2,.yansi-handset .app-content .recording-course-card strong {text-wrap:balance}
+.yansi-handset .app-content .recording-course-card span:last-child {font-size:12px;line-height:1.5;text-wrap:balance}
+
+.yansi-handset .yansi-real-rec-header>div:first-child {padding-right:50px;min-width:0;overflow-wrap:anywhere}
+.yansi-handset .phone-finder-hint {margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5}
+.yansi-handset .yansi-real-rec-header .yansi-cloud-inline-actions {display:flex;flex-wrap:wrap;gap:8px}
+.yansi-handset .yansi-real-rec-header .text-button {display:inline-flex;align-items:center;gap:5px;font-size:13px;min-height:36px;padding:6px 10px;border-radius:10px;background:var(--surface-soft)}
+.yansi-handset .yansi-subtitle-finder-inputs {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.yansi-handset .yansi-subtitle-finder-inputs input {min-height:44px;box-sizing:border-box}
+.yansi-handset .yansi-subtitle-finder-inputs button {display:flex;justify-content:center;align-items:center;gap:6px;min-height:42px;font-size:14px;border-radius:10px;background:var(--accent);color:white}
+.yansi-handset .yansi-real-rec-gate-card .button-row {display:grid;grid-template-columns:1fr;gap:8px}
+.yansi-handset .yansi-real-rec-gate-card .button-row button {font-size:14px}
+.yansi-handset .yansi-real-rec-title {min-width:0;overflow-wrap:anywhere}
+.yansi-handset .yansi-real-rec-topbar {padding-right:50px}
+.yansi-handset .agent-topbar .agent-topbar-actions {gap:4px!important;align-items:center}
+.yansi-handset .agent-topbar-actions .yansi-studio-topbar-btn {
+  display:inline-flex;flex:none;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  min-width:34px;height:36px;padding:0 7px;position:static;margin:0;
+}
+.yansi-handset .agent-topbar-actions .yansi-studio-topbar-btn svg {flex:none}
+.yansi-handset .agent-embedded .agent-topbar .is-chat-subtitle {display:none}
+.yansi-handset .agent-embedded .agent-topbar .yansi-studio-topbar-btn span {display:none}
+.yansi-handset .agent-embedded .agent-topbar .yansi-topbar-mode-btn {font-size:13px;max-width:100%!important}
+.yansi-handset .agent-embedded .agent-topbar .yansi-topbar-mode-btn>span {max-width:none}
+@media (max-width:459px), (min-width:760px) and (min-height:501px), (min-width:961px) {
+  .yansi-handset .app-shell .agent-embedded>.agent-topbar:has(.yansi-studio-topbar-btn + .yansi-studio-topbar-btn) {
+    flex-wrap:wrap;padding:6px 10px!important;gap:14px 8px!important;height:auto!important;
+  }
+  .yansi-handset .agent-topbar:has(.yansi-studio-topbar-btn + .yansi-studio-topbar-btn) .agent-topbar-actions {
+    flex:1 0 100%;justify-content:flex-end;width:100%;gap:5px!important;
+  }
+  .yansi-handset .agent-topbar:has(.yansi-studio-topbar-btn + .yansi-studio-topbar-btn) .yansi-studio-topbar-btn span {display:inline;font-size:12px}
+  .yansi-handset .agent-topbar:has(.yansi-studio-topbar-btn + .yansi-studio-topbar-btn) .yansi-studio-topbar-btn:nth-child(2) {margin-right:auto}
+}
+
+.yansi-handset .app-content .profile-card {
+  display:grid!important;grid-template-columns:54px minmax(0,1fr);gap:10px 12px;padding:16px!important;
+}
+.yansi-handset .app-content .profile-card>.profile-avatar {width:54px;height:54px}
+.yansi-handset .app-content .profile-card>div {min-width:0;padding-right:34px;overflow-wrap:anywhere}
+.yansi-handset .app-content .profile-card>.text-button {grid-column:2;justify-self:start;margin:0!important}
+.yansi-handset .agent-topbar .yansi-topbar-mode-wrap {max-width:calc(100% - 118px)!important}
+.yansi-handset .agent-topbar .yansi-topbar-mode-menu {left:0;right:auto}
+.yansi-handset .agent-topbar-actions .yansi-studio-topbar-btn {max-width:34vw}
+.yansi-handset .agent-topbar-actions .yansi-studio-topbar-btn span {overflow:hidden;text-overflow:ellipsis}
+
+.yansi-handset .yansi-dot-anchor {--companion-size:50px}
+@media (max-width:389px) {
+  .yansi-handset .app-shell .agent-embedded>.agent-topbar:has(.yansi-topbar-mode-wrap) {
+    flex-wrap:wrap;padding:6px 10px!important;gap:14px 8px!important;height:auto!important;
+  }
+  .yansi-handset .agent-topbar:has(.yansi-topbar-mode-wrap) .agent-topbar-actions {
+    flex:1 0 100%;justify-content:flex-end;width:100%;gap:5px!important;
+  }
+  .yansi-handset .agent-topbar:has(.yansi-topbar-mode-wrap) .yansi-studio-topbar-btn span {display:inline;font-size:12px}
+  .yansi-handset .agent-topbar:has(.yansi-topbar-mode-wrap) .yansi-studio-topbar-btn:has(+ .icon-button) {margin-right:auto}
+}
+
+/* Leave the active controls reachable when the keyboard reduces viewport height. */
+.yansi-handset:has(.agent-pill-popover,.assistant-drawer.open,.modal-overlay) .yansi-dot-anchor:not(.is-chatting) {
+  visibility:hidden;pointer-events:none;
+}
+.yansi-handset .app-content .agent-pill-popover {overflow-y:auto;overscroll-behavior:contain}
+.yansi-handset .agent-pill-popover .agent-popover-head {position:sticky;top:0;background:var(--card);z-index:2}
+@media(max-height:520px) {
+  .yansi-handset:has(:is(.study-chat-input:focus,.agent-composer-shell:active),.agent-pill-popover,.yansi-dot-compose-row textarea:focus) :is(.bottom-nav,.yansi-theme-ink-toggle) {
+    visibility:hidden;pointer-events:none;
+  }
+  .yansi-handset .web-tablet-fullscreen .app-shell .is-assistant-tab:has(:is(.study-chat-input:focus,.agent-composer-shell:active),.agent-pill-popover) {
+    padding-bottom:6px!important;
+  }
+  .yansi-handset .app-shell .agent-embedded:has(:is(.study-chat-input:focus,.agent-composer-shell:active),.agent-pill-popover)>.agent-topbar {
+    display:none!important;
+  }
+  .yansi-handset:has(:is(.study-chat-input:focus,.agent-composer-shell:active)) .yansi-dot-anchor {visibility:hidden}
+  .yansi-handset .app-content .agent-embedded .agent-composer-shell .study-chat-input {
+    min-height:30px!important;max-height:18dvh!important;
+  }
+  .yansi-handset .yansi-dot-popup:has(.yansi-dot-compose-row textarea:focus) {max-height:calc(100dvh - var(--companion-panel-top) - 8px)}
+  .yansi-handset .yansi-dot-popup-head {padding-block:3px}
+  .yansi-handset .yansi-dot-popup-foot {padding-block:5px}
+}
+
+@media(max-height:440px) and (max-width:559px) {
+  .yansi-handset .app-shell .agent-embedded>.agent-topbar:has(.yansi-topbar-mode-wrap) {
+    flex-wrap:nowrap;padding:3px 68px 3px 4px!important;gap:2px!important;
+  }
+  .yansi-handset .agent-topbar:has(.yansi-topbar-mode-wrap) .agent-topbar-actions {flex:none;width:auto;gap:2px!important}
+  .yansi-handset .agent-embedded .agent-topbar:has(.yansi-topbar-mode-wrap) .yansi-studio-topbar-btn span {display:none}
+  .yansi-handset .agent-embedded .ai-messages {min-height:0!important}
+}
+
+/* Phone reading and settings panels */
+.yansi-handset .drill-view:has(.course-file-preview)>:not(:has(.course-file-preview)) {display:none}
+.yansi-handset .course-file-preview {grid-template-columns:minmax(0,1fr);gap:10px}
+.yansi-handset .course-file-preview .reader-heading {
+  display:grid;grid-template-columns:1fr 40px;gap:8px;padding:0 58px 0 0!important;
+}
+.yansi-handset .course-file-preview .reader-heading>div {grid-row:2;grid-column:1/-1;margin-right:-58px}
+.yansi-handset .course-file-preview .reader-heading h2 {font-size:16px;line-height:1.4;margin:0;text-wrap:balance}
+.yansi-handset .course-file-preview .reader-heading>button:first-child {justify-self:start;margin:0}
+.yansi-handset .course-preview-toolbar {gap:6px;flex-wrap:wrap}
+.yansi-handset .course-preview-toolbar button {min-height:34px;font-size:12px}
+.yansi-handset .course-preview-toolbar .button.primary {white-space:normal}
+.yansi-handset .course-preview-layout {height:clamp(280px,calc(100dvh - 330px),740px)!important}
+.yansi-handset .course-canvas-scroll {padding:5px}
+.yansi-handset .course-preview-more[open] {width:100%;display:block}
+.yansi-handset .course-preview-more[open] button {display:flex;width:100%;justify-content:flex-start;align-items:center;gap:6px;padding:8px 12px;margin-top:4px;background:var(--surface-soft);border-radius:10px;font-size:13px}
+.yansi-handset .course-preview-more summary {min-height:34px;line-height:26px}
+body:has(.yansi-handset) .modal .yansi-routine-row {flex-wrap:wrap;gap:8px}
+body:has(.yansi-handset) .modal .yansi-routine-controls {width:100%;max-width:100%;flex-wrap:wrap;gap:5px}
+body:has(.yansi-handset) .modal .yansi-routine-time {flex:1 1 76px;min-width:0;padding:5px 2px;font-size:13px}
+body:has(.yansi-handset) .modal .yansi-routine-copy small {font-size:12px;line-height:1.5}
+body:has(.yansi-handset) .modal .yansi-dot-settings-card {min-width:0}
+body:has(.yansi-handset) .modal :is(h2,h3) {text-wrap:balance;overflow-wrap:anywhere}
+body:has(.yansi-handset) .modal .modal-body {scroll-padding-block:12px 24px;overscroll-behavior:contain}
+.yansi-handset .recording-detail :is(.underlined-tabs,.recording-study-actions) button {min-height:40px;font-size:13px!important}
+.yansi-handset .recording-detail .learning-player {position:static!important}
+.yansi-handset .recording-detail {scroll-padding-bottom:96px}

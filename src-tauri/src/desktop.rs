@@ -24,7 +24,7 @@ pub fn run() {
             desktop_download_file, desktop_downloads, desktop_download_action, desktop_prepare_player, desktop_export_note,
             crate::mobile::configure_session, crate::mobile::restore_session,
             crate::mobile::clear_session, crate::mobile::canvas_request,
-            crate::mobile::submit_work, crate::mobile::ai_chat, crate::mobile::cancel_ai,
+            crate::mobile::submit_work, crate::mobile::ai_chat, crate::mobile::ai_title, crate::mobile::cancel_ai,
             crate::mobile::read_course_file, crate::mobile::read_prepared_file,
             crate::mobile::list_models, crate::mobile::model_capabilities,
             crate::mobile::test_model

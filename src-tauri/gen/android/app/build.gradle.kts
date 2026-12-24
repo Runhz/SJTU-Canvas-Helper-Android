@@ -19,7 +19,7 @@ android {
     namespace = "com.canvas.sjtu.mobile"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "com.canvas.sjtu.mobile"
+        applicationId = "com.canvas.sjtu.mobile.independent"
         minSdk = 29
         targetSdk = 36
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
@@ -53,6 +53,7 @@ android {
             if (!signingPath.isNullOrBlank()) signingConfig = signingConfigs.getByName("publicRelease")
             isMinifyEnabled = true
             proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
                 *fileTree(".") {
                   include("**/*.pro")
                   exclude("build/**")
@@ -80,6 +81,7 @@ rust {
 }
 
 dependencies {
+    implementation("com.google.zxing:core:3.4.1")
     implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation("androidx.media3:media3-ui:1.6.1")
     implementation("androidx.work:work-runtime-ktx:2.10.1")

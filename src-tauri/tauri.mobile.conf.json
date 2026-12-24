@@ -1,10 +1,10 @@
 {
-  "productName": "Canvas 随行",
-  "version": "0.8.10",
+  "productName": "砚思",
+  "version": "1.0.10",
   "identifier": "com.canvas.sjtu.mobile",
   "build": {
     "beforeDevCommand": "npm --prefix demo run dev",
-    "beforeBuildCommand": "npm --prefix demo run build",
+    "beforeBuildCommand": "",
     "frontendDist": "../demo/dist",
     "devUrl": "http://127.0.0.1:4173"
   },
@@ -17,7 +17,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Canvas 随行",
+        "title": "砚思",
         "width": 430,
         "height": 880,
         "zoomHotkeysEnabled": false

@@ -27,7 +27,7 @@ use crate::{
     utils::{self, file::get_file_name, file::write_file_at_offset, time::format_time},
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
-use chrono::{Local, TimeZone};
+use chrono::{FixedOffset, TimeZone};
 use md5::{Digest, Md5};
 #[cfg(not(any(target_os="android",target_os="ios")))]
 use printpdf::*;
@@ -104,6 +104,7 @@ struct LegacyCanvasVideo {
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[derive(Clone)]
 struct LegacySubject {
     #[serde(default, deserialize_with = "deserialize_null_default")]
     subject_id: i64,
@@ -184,11 +185,50 @@ fn legacy_subject_matches_term(subject: &LegacySubject, term_name: &str) -> bool
     semester.iter().any(|marker| normalized.contains(marker))
 }
 
+fn match_legacy_subjects(
+    subjects: Vec<LegacySubject>,
+    course_name: &str,
+    term_name: &str,
+    teacher_names: &[String],
+) -> Result<Vec<LegacySubject>> {
+    let normalized_name = normalize_legacy_match(course_name);
+    let normalized_teachers: Vec<String> = teacher_names
+        .iter()
+        .map(|teacher| normalize_legacy_match(teacher))
+        .filter(|teacher| !teacher.is_empty())
+        .collect();
+    let mut candidates: Vec<LegacySubject> = subjects
+        .into_iter()
+        .filter(|subject| subject.subject_id > 0 && subject.tecl_id > 0)
+        .filter(|subject| normalize_legacy_match(&subject.subject_name) == normalized_name)
+        .collect();
+    if !term_name.trim().is_empty() {
+        candidates.retain(|subject| legacy_subject_matches_term(subject, term_name));
+        if candidates.is_empty() {
+            return Err(AppError::VideoDownloadError(format!(
+                "未找到与当前学期匹配的录播：{term_name}"
+            )));
+        }
+    }
+    if !normalized_teachers.is_empty() {
+        candidates.retain(|subject| {
+            normalized_teachers.contains(&normalize_legacy_match(&subject.user_name))
+        });
+        if candidates.is_empty() {
+            return Err(AppError::VideoDownloadError(
+                "未找到与授课教师匹配的录播".to_string(),
+            ));
+        }
+    }
+    Ok(candidates)
+}
+
 fn legacy_video_time(timestamp: i64) -> String {
+    let china=FixedOffset::east_opt(8*3600).expect("valid China offset");
     let datetime = if timestamp.abs() >= 10_000_000_000 {
-        Local.timestamp_millis_opt(timestamp).single()
+        china.timestamp_millis_opt(timestamp).single()
     } else {
-        Local.timestamp_opt(timestamp, 0).single()
+        china.timestamp_opt(timestamp, 0).single()
     };
     datetime
         .map(|value| value.format("%Y-%m-%d %H:%M").to_string())
@@ -341,6 +381,7 @@ fn daily_lesson_numbers(records: &[Value]) -> HashMap<usize, i64> {
 
 fn api_data(value: &Value) -> Result<&Value> {
     let status = value_as_i64(value.get("status")).unwrap_or(200);
+    if status == 401 { return Err(AppError::LoginError); }
     if status != 200 {
         let message = first_string(value, &["message", "msg", "code"]);
         return Err(AppError::VideoDownloadError(if message.is_empty() {
@@ -383,9 +424,14 @@ fn canvas_videos_from_response(value: &Value, source: VideoSource) -> Result<Vec
                 .get(&record_index)
                 .copied()
                 .unwrap_or(1);
+            let shown_lesson_number = if lesson_number > 0 {
+                lesson_number
+            } else {
+                daily_lesson_number
+            };
             let schedule_name = if week_number > 0 && week_day > 0 {
                 format!(
-                    "第{week_number}周 {} 第{daily_lesson_number}节",
+                    "第{week_number}周 {} 第{shown_lesson_number}节",
                     weekday_name(week_day)
                 )
             } else {
@@ -471,27 +517,83 @@ fn video_info_from_response(value: &Value) -> Result<VideoInfo> {
     })
 }
 
-fn subtitles_from_response(value: &Value) -> Result<CanvasVideoSubTitleResponseBody> {
-    let data = api_data(value).map_err(|error| match error {
-        AppError::VideoDownloadError(message) if message == "Video service returned no data" => {
-            AppError::VideoDownloadError("Subtitle unavailable".to_string())
+pub fn normalize_subtitles(lines: Vec<CanvasVideoSubTitle>) -> Vec<CanvasVideoSubTitle> {
+    let mut unique: std::collections::BTreeMap<(u64, String), CanvasVideoSubTitle> =
+        std::collections::BTreeMap::new();
+    for mut line in lines {
+        line.res = line.res.trim().to_owned();
+        if line.res.is_empty() {
+            continue;
         }
-        error => error,
-    })?;
-    let subtitles: CanvasVideoSubTitleResponseBody = serde_json::from_value(data.clone())?;
-    if subtitles.before_assembly_list.is_empty() && subtitles.after_assembly_list.is_empty() {
-        return Err(AppError::VideoDownloadError(
-            "Subtitle unavailable".to_string(),
-        ));
+        let key = (line.bg, line.res.clone());
+        match unique.get(&key) {
+            Some(existing) if existing.ed >= line.ed => {}
+            _ => {
+                unique.insert(key, line);
+            }
+        }
     }
+    let mut ordered: Vec<_> = unique.into_values().collect();
+    ordered.sort_by(|left, right| {
+        left.bg
+            .cmp(&right.bg)
+            .then(left.ed.cmp(&right.ed))
+            .then(left.res.cmp(&right.res))
+    });
+    for index in 0..ordered.len() {
+        let start = ordered[index].bg;
+        if ordered[index].ed <= start {
+            let next = ordered.get(index + 1).map(|line| line.bg);
+            ordered[index].ed = next.filter(|next| *next > start).unwrap_or(start + 3000);
+        }
+    }
+    ordered
+}
+
+pub fn select_subtitles(
+    body: CanvasVideoSubTitleResponseBody,
+    prefer_before: bool,
+) -> Vec<CanvasVideoSubTitle> {
+    let (preferred, fallback) = if prefer_before {
+        (body.before_assembly_list, body.after_assembly_list)
+    } else {
+        (body.after_assembly_list, body.before_assembly_list)
+    };
+    let primary = normalize_subtitles(preferred);
+    if primary.is_empty() {
+        normalize_subtitles(fallback)
+    } else {
+        primary
+    }
+}
+
+fn subtitles_from_response(value: &Value) -> Result<CanvasVideoSubTitleResponseBody> {
+    let data = match api_data(value) {
+        Ok(data) => data,
+        Err(AppError::VideoDownloadError(message))
+            if message == "Video service returned no data" =>
+        {
+            return Ok(CanvasVideoSubTitleResponseBody::default());
+        }
+        Err(error) => return Err(error),
+    };
+    let subtitles: CanvasVideoSubTitleResponseBody = serde_json::from_value(data.clone())?;
     Ok(subtitles)
 }
 
 fn ppts_from_response(value: &Value) -> Result<Vec<CanvasVideoPPT>> {
-    let docs = api_data(value)?
-        .get("docList")
-        .and_then(Value::as_array)
-        .ok_or_else(|| AppError::VideoDownloadError("No PPT found".to_string()))?;
+    let data = match api_data(value) {
+        Ok(data) => data,
+        Err(AppError::VideoDownloadError(message))
+            if message == "Video service returned no data" =>
+        {
+            return Ok(Vec::new());
+        }
+        Err(error) => return Err(error),
+    };
+    let Some(docs) = data.get("docList").and_then(Value::as_array) else {
+        return Ok(Vec::new());
+    };
     Ok(docs
         .iter()
         .filter_map(|doc| {
@@ -607,6 +709,9 @@ impl Client {
     // The extra login flow may bounce across jAccount and my.sjtu domains,
     // so we attach the cookie to both hosts before probing protected pages.
     fn attach_ja_auth_cookie(&self, cookie: &str) {
+        if cookie.trim().is_empty() {
+            return;
+        }
         for url in [AUTH_URL, MY_SJTU_URL] {
             self.jar.add_cookie_str(cookie, &Url::parse(url).unwrap());
         }
@@ -675,7 +780,7 @@ impl Client {
 
     pub async fn login_canvas_website(&self, cookie: &str) -> Result<()> {
         self.attach_ja_auth_cookie(cookie);
-        let response = self.get_request(CANVAS_LOGIN_URL, None::<&str>).await?;
+        let response = self.get_request(CANVAS_LOGIN_URL, None::<&str>).await?.error_for_status()?;
         let url = response.url();
         if let Some(domain) = url.domain() {
             if domain == "jaccount.sjtu.edu.cn" {
@@ -690,10 +795,11 @@ impl Client {
         // Warm up the SSO chain first. Without this request, the first direct
         // API probe can report unauthenticated even when the cookie is valid.
         let warmup = self.get_request(MY_SJTU_URL, None::<&str>).await?;
-        if !warmup.status().is_success() {
+        if warmup.url().domain() == Some("jaccount.sjtu.edu.cn") || !warmup.status().is_success() {
             return Ok(false);
         }
         let response = self.get_request(MY_SJTU_ACCOUNT_URL, None::<&str>).await?;
+        if response.url().domain()!=Some("my.sjtu.edu.cn"){return Ok(false);}
         let status = response.status();
         if status == StatusCode::UNAUTHORIZED {
             return Ok(false);
@@ -702,7 +808,7 @@ impl Client {
             return Ok(false);
         }
         let body = response.text().await?;
-        Ok(!body.trim().is_empty())
+        Ok(!body.trim().is_empty() && !body.trim_start().starts_with('<'))
     }
 
     pub async fn get_page_items<T: Serialize + DeserializeOwned>(
@@ -868,6 +974,10 @@ impl Client {
     ) -> Result<(String, HashMap<String, String>)> {
         let response = self.cli.get(url).send().await?.error_for_status()?;
         let response_url = response.url().clone();
+        // An expired jAccount lands on the SSO page instead of the launch form.
+        if response_url.domain() == Some("jaccount.sjtu.edu.cn") {
+            return Err(AppError::LoginError);
+        }
         let body = response.text().await?;
         let document = Document::from(body.as_str());
         let (action, data) = self.get_form_submission_from_doc(document)?;
@@ -901,6 +1011,9 @@ impl Client {
             .error_for_status()?;
 
         let response_url = resp.url().clone();
+        if response_url.domain() == Some("jaccount.sjtu.edu.cn") {
+            return Err(AppError::LoginError);
+        }
         let body = resp.text().await?;
         let document = Document::from(body.as_str());
         let (action, data) = self.get_form_submission_from_doc(document)?;
@@ -948,6 +1061,13 @@ impl Client {
         )
         .ok_or_else(|| AppError::VideoDownloadError("Teaching class id is missing".to_string()))?;
         Ok((teaching_class_id, token))
+    }
+
+    pub async fn refresh_mobile_video_access(&self,course_id:i64,space:bool)->Result<()> {
+        let token=if space {self.get_video_space_token().await?}
+            else {self.get_teaching_class_id_token(course_id).await?.1};
+        *self.token.write().await=token;
+        Ok(())
     }
 
     pub async fn get_canvas_videos(&self, course_id: i64) -> Result<Vec<CanvasVideo>> {
@@ -1056,40 +1176,21 @@ impl Client {
             return Ok(videos);
         }
 
-        let normalized_name = normalize_legacy_match(course_name);
-        let normalized_teachers: Vec<String> = teacher_names
-            .iter()
-            .map(|teacher| normalize_legacy_match(teacher))
-            .filter(|teacher| !teacher.is_empty())
-            .collect();
         let subjects = self.find_legacy_subjects(course_name).await?;
-        let mut candidates: Vec<LegacySubject> = subjects
-            .into_iter()
-            .filter(|subject| subject.subject_id > 0 && subject.tecl_id > 0)
-            .filter(|subject| normalize_legacy_match(&subject.subject_name) == normalized_name)
-            .collect();
-        if candidates
-            .iter()
-            .any(|subject| legacy_subject_matches_term(subject, term_name))
-        {
-            candidates.retain(|subject| legacy_subject_matches_term(subject, term_name));
-        }
-        if !normalized_teachers.is_empty() {
-            let teacher_matches = |subject: &LegacySubject| {
-                normalized_teachers.contains(&normalize_legacy_match(&subject.user_name))
-            };
-            if candidates.iter().any(teacher_matches) {
-                candidates.retain(teacher_matches);
-            }
-        }
+        let candidates = match_legacy_subjects(subjects, course_name, term_name, teacher_names)?;
 
         let mut videos = Vec::new();
+        let mut seen = std::collections::HashSet::new();
         for subject in candidates {
             if let Some(course) = self
                 .get_video_course(subject.subject_id, subject.tecl_id)
                 .await?
             {
-                videos.extend(legacy_videos_from_course(course));
+                videos.extend(
+                    legacy_videos_from_course(course)
+                        .into_iter()
+                        .filter(|video| seen.insert(video.video_id.clone())),
+                );
             }
         }
         Ok(videos)
@@ -1402,16 +1503,19 @@ impl Client {
     // 3. Eng
     // 4. Eng + Translated Chs
     pub fn convert_to_srt(&self, subtitle: &[CanvasVideoSubTitle]) -> Result<String> {
+        let subtitle = normalize_subtitles(subtitle.to_vec());
         let mut srt = String::new();
         for (i, item) in subtitle.iter().enumerate() {
             // Start time & End time in milliseconds
             // Convert to SRT format: HH:MM:SS,ms --> HH:MM:SS,ms
             let start_time = format_time(item.bg);
-            let end_time = if i == subtitle.len() - 1 {
-                format_time(item.ed)
+            let next_start = subtitle.get(i + 1).map(|next| next.bg);
+            let end_ms = if item.ed > item.bg {
+                item.ed
             } else {
-                format_time(subtitle[i + 1].bg)
+                next_start.filter(|next| *next > item.bg).unwrap_or(item.bg + 3000)
             };
+            let end_time = format_time(end_ms);
 
             let text = item.res.clone();
             srt.push_str(&format!("{}\n", i + 1));
@@ -1523,7 +1627,70 @@ mod tests {
 
     use super::*;
     use crate::client::constants::BASE_URL;
+    use crate::model::{CanvasVideoSubTitle, CanvasVideoSubTitleResponseBody};
     use reqwest::header::{HeaderMap, HeaderValue, ACCEPT_RANGES, CONTENT_LENGTH, CONTENT_RANGE};
+
+    #[test]
+    fn subtitles_sort_dedupe_fallback_and_keep_actual_end_times() {
+        let response = CanvasVideoSubTitleResponseBody {
+            before_assembly_list: vec![CanvasVideoSubTitle { res: " \n".into(), ..Default::default() }],
+            after_assembly_list: vec![
+                CanvasVideoSubTitle { bg: 2_000, ed: 4_000, res: " 第二段 ".into(), ..Default::default() },
+                CanvasVideoSubTitle { bg: 1_000, ed: 5_000, res: "第一段".into(), ..Default::default() },
+                CanvasVideoSubTitle { bg: 1_000, ed: 3_500, res: "第一段".into(), ..Default::default() },
+                CanvasVideoSubTitle { bg: 3_000, ed: 0, res: "第三段".into(), ..Default::default() },
+                CanvasVideoSubTitle { bg: 3_000, ed: 0, res: "  ".into(), ..Default::default() },
+            ],
+        };
+        let lines = select_subtitles(response, true);
+        assert_eq!(lines.iter().map(|line| line.res.as_str()).collect::<Vec<_>>(), vec!["第一段", "第二段", "第三段"]);
+        assert_eq!(lines[0].ed, 5_000);
+        assert_eq!(lines[2].ed, 6_000);
+        let srt = Client::default().convert_to_srt(&lines).unwrap();
+        assert!(srt.contains("00:00:01,000 --> 00:00:05,000\n第一段"));
+        assert!(srt.contains("00:00:02,000 --> 00:00:04,000\n第二段"));
+    }
+
+    #[test]
+    fn empty_successful_media_responses_are_not_errors() {
+        let subtitles = subtitles_from_response(&serde_json::json!({"status": 200, "data": null})).unwrap();
+        assert!(subtitles.before_assembly_list.is_empty() && subtitles.after_assembly_list.is_empty());
+        assert!(ppts_from_response(&serde_json::json!({"status": 200, "data": null})).unwrap().is_empty());
+        assert!(ppts_from_response(&serde_json::json!({"status": 200, "data": {}})).unwrap().is_empty());
+    }
+
+    #[test]
+    fn video_schedule_prefers_explicit_period_number_and_uses_china_timezone() {
+        let video = canvas_videos_from_response(
+            &serde_json::json!({"status": 200, "data": {"records": [{
+                "id": "v1", "subjName": "高等数学", "courBeginTime": "2026-09-01 08:00:00",
+                "weekNumber": 1, "week": 2, "letiNumber": 3, "vodStatus": 5
+            }]}}),
+            VideoSource::Canvas,
+        ).unwrap();
+        assert_eq!(video[0].video_name, "高等数学 第1周 周二 第3节");
+        assert_eq!(legacy_video_time(0), "1970-01-01 08:00");
+    }
+
+    #[test]
+    fn legacy_subject_filter_requires_matching_term_and_teacher() {
+        let subject = |begin_year, end_year, term_time, teacher: &str| LegacySubject {
+            subject_id: 1, tecl_id: 2, subject_name: "高等数学".into(),
+            user_name: teacher.into(), begin_year, end_year, term_time,
+        };
+        let current = subject(2025, 2026, 1, "张三");
+        let previous = subject(2024, 2025, 1, "张三");
+        let kept = match_legacy_subjects(
+            vec![previous.clone(), current.clone()],
+            "高等数学",
+            "2025-2026 第一学期",
+            &["张三".into()],
+        ).unwrap();
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].begin_year, 2025);
+        assert!(match_legacy_subjects(vec![previous], "高等数学", "2025秋季学期", &[]).is_err());
+        assert!(match_legacy_subjects(vec![current], "高等数学", "2025-2026 第一学期", &["李四".into()]).is_err());
+    }
 
     #[test]
     fn test_ppt_response_preserves_full_text_keywords_and_seek_times() {

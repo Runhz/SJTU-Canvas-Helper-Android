@@ -31,11 +31,11 @@ export function createWaterPool(host:HTMLElement,fill:number,onFailure:()=>void)
   if(import.meta.env.DEV)Object.assign(canvas,{__pool:{renderer,wave,uniforms,scene,camera,decode:T.DataUtils.fromHalfFloat}});
   const material=(vertexShader:string,fragmentShader:string,transparent=false)=>new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,transparent,depthWrite:!transparent,side:T.DoubleSide});
   const vesselShape=roundedSquare(2,.38);
-  const top=new T.Mesh(new T.ShapeGeometry(vesselShape,16),material(shaders.surfaceVertex,shaders.surfaceFragment,true));top.renderOrder=3;scene.add(top);
-  const sides=new T.ExtrudeGeometry(roundedSquare(2,.38),{depth:POOL_FULL-POOL_FLOOR,steps:1,curveSegments:16,bevelEnabled:false});
+  const top=new T.Mesh(new T.ShapeGeometry(vesselShape,28),material(shaders.surfaceVertex,shaders.surfaceFragment,true));top.renderOrder=3;scene.add(top);
+  const sides=new T.ExtrudeGeometry(roundedSquare(2,.38),{depth:POOL_FULL-POOL_FLOOR,steps:1,curveSegments:28,bevelEnabled:false});
   sides.rotateX(Math.PI/2);sides.translate(0,POOL_FULL,0);
   const body=new T.Mesh(sides,material(shaders.sideVertex,shaders.sideFragment,true));body.renderOrder=2;scene.add(body);
-  const bed=new T.Mesh(new T.ShapeGeometry(roundedSquare(2,.38),16),material(shaders.worldVertex,shaders.floorFragment,true));bed.rotation.x=-Math.PI/2;bed.position.y=POOL_FLOOR-.003;bed.renderOrder=1;scene.add(bed);
+  const bed=new T.Mesh(new T.ShapeGeometry(roundedSquare(2,.38),28),material(shaders.worldVertex,shaders.floorFragment,true));bed.rotation.x=-Math.PI/2;bed.position.y=POOL_FLOOR-.003;bed.renderOrder=1;scene.add(bed);
   const frameDesign=createPoolFrame(material(shaders.glassVertex,shaders.glassFragment,true));scene.add(frameDesign.object);
   const shadow=new T.Mesh(new T.PlaneGeometry(2.9,2.9),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 p;void main(){float s=exp(-dot(p,p)*4.);gl_FragColor=vec4(.08,.25,.32,s*.14);}'}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.115;scene.add(shadow);
   const causticScene=new T.Scene(),causticCamera=new T.Camera(),causticMesh=new T.Mesh(new T.PlaneGeometry(2,2,96,96),material(shaders.causticVertex,shaders.causticFragment));causticMesh.frustumCulled=false;causticScene.add(causticMesh);

@@ -3,7 +3,7 @@ import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/reac
 const materials=vi.hoisted(()=>vi.fn());
 vi.mock('./StudyAiHub',()=>({useStudyAi:()=>({materials})}));
 vi.mock('./ImageCropper',()=>({ImageCropper:()=> <div>截图编辑界面</div>}));
-vi.mock('./runtime',()=>({NATIVE:true,ai:vi.fn(),native:vi.fn().mockResolvedValue({}),cancelAi:vi.fn().mockResolvedValue(undefined)}));
+vi.mock('./runtime',()=>({NATIVE:true,savedSettings:vi.fn().mockResolvedValue({currentId:'',accounts:[]}),modelCapabilities:vi.fn().mockResolvedValue(null),ai:vi.fn(),native:vi.fn().mockResolvedValue({}),cancelAi:vi.fn().mockResolvedValue(undefined)}));
 vi.mock('./studyFileReader',()=>({readQuestionMaterials:vi.fn(async payload=>payload)}));
 import * as runtime from './runtime';
 import {AiChat} from './AiChat';
@@ -48,12 +48,12 @@ it('resumes the newest saved draft instead of an older completed in-memory chat'
 it('keeps the selected teaching method, draft and history when changing skill and reopening',async()=>{
  const row=newConversation(scope,'教学方式',{mode:'agent',args:{}});row.messages=[{role:'user',content:'原来的问题'},{role:'assistant',content:'原来的回答'}];await saveConversation(row);
  const payload={mode:'agent',args:{conversationId:row.id}};render(<AiChat {...props(payload)}/>);await ready();
- fireEvent.change(screen.getByRole('textbox',{name:'向学习助手提问'}),{target:{value:'这一步为什么成立'}});fireEvent.click(screen.getByRole('button',{name:'选择学习 skill'}));fireEvent.click(screen.getByRole('button',{name:/启发式提示/}));fireEvent.click(screen.getByRole('button',{name:'使用启发式提示'}));
+ fireEvent.change(screen.getByRole('textbox',{name:'向学习助手提问'}),{target:{value:'这一步为什么成立'}});fireEvent.click(screen.getByRole('button',{name:'添加操作'}));fireEvent.click(screen.getByRole('button',{name:'选择学习 skill'}));fireEvent.click(screen.getByRole('button',{name:/启发式提示/}));fireEvent.click(screen.getByRole('button',{name:'使用启发式提示'}));
  expect((screen.getByRole('textbox',{name:'向学习助手提问'}) as HTMLTextAreaElement).value).toBe('这一步为什么成立');expect(screen.getByText('原来的回答')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'发送问题'}));await waitFor(()=>expect(runtime.ai).toHaveBeenCalled());expect(vi.mocked(runtime.ai).mock.calls[0][1].learningSkill).toBe('hint');await waitFor(()=>expect(screen.queryByRole('button',{name:'停止生成'})).toBeNull());cleanup();
- render(<AiChat {...props(payload)}/>);await ready();expect(screen.getByRole('button',{name:'选择学习 skill'}).textContent).toContain('启发式提示');
+ render(<AiChat {...props(payload)}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'添加操作'}));expect(screen.getByRole('button',{name:'选择学习 skill'}).textContent).toContain('启发式提示');
 });
 it('does not attach an old material selection to a newly opened conversation',async()=>{
- const view=render(<AiChat {...props({mode:'file',args:{file:{id:101},courseId:'7'}})}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'提问资料'}));
+ const view=render(<AiChat {...props({mode:'file',args:{file:{id:101},courseId:'7'}})}/>);await ready();fireEvent.click(screen.getByRole('button',{name:'添加操作'}));fireEvent.click(screen.getByRole('button',{name:'提问资料'}));
  const confirm=materials.mock.calls[0][2] as (payload:AiPayload)=>void;
  view.rerender(<AiChat {...props({mode:'file',args:{file:{id:102},courseId:'7'}},'另一个文件')}/>);await ready();
  act(()=>confirm({mode:'file',args:{file:{id:101},courseId:'7',text:'甲文件的资料'}}));

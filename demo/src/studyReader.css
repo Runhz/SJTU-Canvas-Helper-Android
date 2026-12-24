@@ -47,3 +47,14 @@
 .document-preview-controls button{transition:background .15s,transform .15s}
 .document-preview-controls button:active:not(:disabled){transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){.document-preview-controls button{transition:none}.document-preview-controls button:active:not(:disabled){transform:none}}
+.reader-web-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.document-preview-card.is-web-doc{animation:none;border-radius:14px;contain:layout paint;max-width:100%}
+.document-preview-canvas.is-web-doc-canvas{min-width:0;width:100%;max-width:100%;height:clamp(340px,56vh,600px);height:clamp(340px,56dvh,600px);overflow:hidden;box-sizing:border-box;isolation:auto;contain:layout paint;transform:translateZ(0)}
+.document-preview-canvas.is-web-doc-canvas>.office-preview-frame{width:100%;max-width:100%;height:100%;max-height:100%;border:0;display:block;box-sizing:border-box;background:#fff}
+.web-doc-pages-wrap{display:flex;flex-direction:column;min-width:0;width:100%;max-width:100%;height:100%;padding:12px;gap:10px;background:var(--card);box-sizing:border-box}
+.web-doc-page-pills{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow-x:auto;padding-bottom:4px;flex:none}
+.web-doc-page-card{display:flex;flex-direction:column;flex:1;min-width:0;width:100%;max-width:100%;min-height:0;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft);padding:12px 14px;gap:10px;overflow:hidden;box-sizing:border-box}
+.web-doc-page-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex:none;min-width:0}
+.web-doc-page-head>div{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 180px;flex-wrap:wrap}
+.web-doc-page-head strong{font-size:13px;color:var(--text);min-width:0;overflow-wrap:anywhere}
+.web-doc-page-body{flex:1;min-width:0;width:100%;max-width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;box-sizing:border-box;font:13px/1.75 var(--font-sans,system-ui,sans-serif);color:var(--text)}

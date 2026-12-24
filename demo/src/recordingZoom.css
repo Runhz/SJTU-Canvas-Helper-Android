@@ -1,0 +1,17 @@
+.app-shell [data-zoom-arrival] :is(.yansi-real-lecture-card, .yansi-real-rec-header,
+  .recording-study-workspace .recording-study-side, .recording-study-workspace .recording-study-player) {
+  animation: none !important;
+}
+[data-zoom-title] { display: block; }
+
+.app-shell :is(.recording-course-card,.yansi-real-lecture-card)[aria-busy="true"] {
+  cursor: progress;
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+.app-shell .recording-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}

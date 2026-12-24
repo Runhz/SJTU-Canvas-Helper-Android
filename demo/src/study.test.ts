@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {mapCourse} from './runtime';
-import {coursesForTerm,defaultStudy,reminderScope,subtitleExport,subtitleTime,updateStudy} from './study';
+import {coursesForTerm,defaultStudy,formatCourseCode,normalizeSubtitleLines,reminderScope,subtitleExport,subtitleTime,updateStudy} from './study';
 import type {Course,Assignment} from './domain';
 const now=Date.parse('2026-10-15T08:00:00+08:00');
 const course=(id:string,name:string):Course=>({id,name:'课程'+id,code:'CS',teacher:'',color:'blue',glyph:'network',files:[],term:{id,name}});
@@ -37,5 +37,26 @@ describe('字幕导出',()=>{
     expect(subtitleExport(lines,'srt')).toContain('00:00:01,001 --> 01:01:02,003');
     expect(subtitleExport(lines,'txt')).toContain('[01:01:02] 下一句');
     expect(subtitleTime(90061001,true)).toBe('25:01:01,001');
+  });
+  it('排序、去重并修复缺失结束点，SRT 使用真实结束时间',()=>{
+    const lines=normalizeSubtitleLines([
+      {bg:2000,ed:2500,res:'第二段'},
+      {bg:1000,ed:5000,res:' 第一段 '},
+      {bg:1000,ed:3000,res:'第一段'},
+      {bg:1500,ed:0,res:'   '},
+      {bg:3000,ed:0,res:'第三段'},
+      {bg:5000,ed:5500,res:'第四段'},
+    ]);
+    expect(lines.map(line=>line.res)).toEqual(['第一段','第二段','第三段','第四段']);
+    expect(lines[0].ed).toBe(5000);
+    expect(lines[2].ed).toBe(5000);
+    expect(subtitleExport(lines,'srt')).toContain('00:00:01,000 --> 00:00:05,000\n第一段');
+    expect(subtitleExport(lines,'srt')).toContain('00:00:03,000 --> 00:00:05,000\n第三段');
+  });
+});
+describe('课程代码精简',()=>{
+  it('提取长编码中的规范课号并保留短代码原样',()=>{
+    expect(formatCourseCode('本-(2026-2027-1)-AI3701-01-机器学习与知识发现')).toBe('AI3701');
+    expect(formatCourseCode('CS3310')).toBe('CS3310');
   });
 });

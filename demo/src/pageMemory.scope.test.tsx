@@ -7,7 +7,7 @@ function PreferenceProbe({scope}:{scope:string}){
  const [value,setValue]=useRememberedState(`preference:${scope}`,{owner:scope,count:0},raw=>raw&&typeof raw==='object'&&typeof (raw as {count?:unknown}).count==='number'?raw as {owner:string;count:number}:{owner:scope,count:0});
  return <button onClick={()=>setValue(old=>({...old,count:old.count+1}))}>{value.owner}:{value.count}</button>;
 }
-function ScrollProbe({scope}:{scope:string}){const main=usePageScroll(scope,'course');return <main ref={main}/>;}
+function ScrollProbe({scope,paneOnly=false}:{scope:string;paneOnly?:boolean}){const main=usePageScroll(scope,'course',paneOnly);return <main ref={main}/>;}
 
 beforeEach(()=>{localStorage.clear();window.scrollTo=vi.fn()});
 afterEach(cleanup);
@@ -38,6 +38,25 @@ describe('account-scoped page memory',()=>{
   try{const view=render(<ScrollProbe scope="account-late"/>),main=screen.getByRole('main') as HTMLElement;main.scrollTop=450;fireEvent.scroll(main);finish({main:100,window:100});await Promise.resolve();expect(main.scrollTop).toBe(450);view.unmount();}finally{restore.mockRestore();}
  });
 
+ it('does not flash an older durable position after synchronous restoration',async()=>{
+   localStorage.setItem('canvas-scroll-v1:cached-pane',JSON.stringify({course:{main:200,window:222}}));
+   const storage=await import('./workspaceStore');
+   const read=vi.spyOn(storage,'readWorkspaceRecord').mockResolvedValue({main:1,window:1} as never);
+   try{
+     render(<ScrollProbe scope="cached-pane" paneOnly/>);
+     await Promise.resolve();
+     expect(read).not.toHaveBeenCalled();
+     expect(screen.getByRole('main').scrollTop).toBe(200);
+     expect(window.scrollTo).not.toHaveBeenCalled();
+   }finally{read.mockRestore()}
+ });
+ it('keeps the current route when a slower durable mirror has an older copy',async()=>{
+   localStorage.setItem('preference:cached-state',JSON.stringify({owner:'now',count:3}));
+   const storage=await import('./workspaceStore');
+   const read=vi.spyOn(storage,'readWorkspaceRecord').mockResolvedValue({owner:'older',count:1} as never);
+   try{render(<PreferenceProbe scope="cached-state"/>);await Promise.resolve();expect(read).not.toHaveBeenCalled();expect(screen.getByRole('button').textContent).toBe('now:3');}
+   finally{read.mockRestore()}
+ });
  it('clears account-scoped legacy UI keys without touching another account',()=>{
   localStorage.setItem('canvas-page-v1:account-a','{}');localStorage.setItem('canvas-page-v1:account-b','{}');localStorage.setItem('canvas-slide-follow-v1:account-a:canvas:1','true');localStorage.setItem('canvas-video-position-v1:account-a:canvas:1','42');localStorage.setItem('canvas-video-position-v1:account-b:canvas:1','84');
   clearRememberedAccountState('account-a',{accountId:'student-a',identityId:'1'});

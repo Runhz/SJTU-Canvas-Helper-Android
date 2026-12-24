@@ -1,0 +1,571 @@
+.crane-steps-widget {
+  width: clamp(340px, 60%, 465px);
+  flex: 1 1 360px;
+  max-width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.crane-steps-stage {
+  position: relative;
+  width: 100%;
+  height: 285px;
+  cursor: grab;
+  touch-action: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.crane-steps-stage:active {
+  cursor: grabbing;
+}
+
+.crane-steps-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.crane-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.22s ease;
+}
+
+.crane-steps-stage.crane-loading .crane-canvas-wrap {
+  opacity: 0;
+}
+
+.crane-steps-stage.crane-ready .crane-canvas-wrap {
+  opacity: 1;
+}
+
+.crane-fallback-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Pure Monochrome Song Ink-Wash & Xuan-Paper Light Theme */
+.crane-fallback-svg .svg-mist-panorama {
+  fill: #e8e4da;
+  fill-opacity: 0.45;
+  stroke: #b8b3a8;
+  stroke-opacity: 0.42;
+  stroke-width: 0.9;
+}
+
+.crane-fallback-svg .svg-wash-pool {
+  fill: #b8b3a8;
+  fill-opacity: 0.22;
+}
+
+.crane-fallback-svg .svg-wash-pool.is-inner {
+  fill-opacity: 0.28;
+}
+
+.crane-fallback-svg .svg-peak,
+.crane-fallback-svg .svg-peak.is-done {
+  fill: #faf7f0;
+  stroke: #181614;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.crane-fallback-svg .svg-peak-shadow {
+  fill: #ded9cf;
+  stroke: none;
+}
+
+.crane-fallback-svg .svg-peak-ridge {
+  fill: none;
+  stroke: #181614;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crane-fallback-svg .svg-peak-cun {
+  fill: none;
+  stroke: #7d7971;
+  stroke-width: 0.85;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .svg-pavilion {
+  fill: #faf7f0;
+  stroke: #181614;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .svg-mist-ribbon {
+  fill: none;
+  stroke: #b8b3a8;
+  stroke-opacity: 0.72;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .svg-water-wave,
+.crane-fallback-svg .svg-wake-line {
+  fill: none;
+  stroke: #181614;
+  stroke-opacity: 0.56;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .svg-bird {
+  fill: none;
+  stroke: #181614;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crane-fallback-svg .svg-skiff-hull {
+  fill: #faf7f0;
+  stroke: #181614;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.crane-fallback-svg .svg-skiff-canopy {
+  fill: #2a2825;
+  stroke: #181614;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.crane-fallback-svg .svg-canopy-rib {
+  fill: none;
+  stroke: #faf7f0;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .svg-boatman-hat {
+  fill: #dad5cb;
+  stroke: #181614;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.crane-fallback-svg .svg-punting-pole {
+  fill: none;
+  stroke: #181614;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .crane-fallback-ripple {
+  fill: none;
+  stroke: #181614;
+  stroke-opacity: 0.54;
+  stroke-width: 1.05;
+}
+
+.crane-fallback-svg .crane-fallback-ripple.is-outer {
+  stroke-opacity: 0.24;
+  stroke-dasharray: 4 3;
+}
+
+/* Pure Monochrome Silver-Ink Dark Theme */
+:root[data-theme='dark'] .crane-fallback-svg .svg-mist-panorama {
+  fill: #32302c;
+  fill-opacity: 0.45;
+  stroke: #6e6a62;
+  stroke-opacity: 0.45;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-wash-pool {
+  fill: #45423d;
+  fill-opacity: 0.34;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-peak,
+:root[data-theme='dark'] .crane-fallback-svg .svg-peak.is-done {
+  fill: #242320;
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-peak-shadow {
+  fill: #45423d;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-peak-ridge,
+:root[data-theme='dark'] .crane-fallback-svg .svg-bird,
+:root[data-theme='dark'] .crane-fallback-svg .svg-punting-pole {
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-peak-cun {
+  stroke: #9c978d;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-pavilion {
+  fill: #242320;
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-mist-ribbon {
+  stroke: #cfc9be;
+  stroke-opacity: 0.52;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-water-wave,
+:root[data-theme='dark'] .crane-fallback-svg .svg-wake-line,
+:root[data-theme='dark'] .crane-fallback-svg .crane-fallback-ripple {
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-skiff-hull {
+  fill: #cfc9be;
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-skiff-canopy {
+  fill: #242320;
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-canopy-rib {
+  stroke: #cfc9be;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-boatman-hat {
+  fill: #45423d;
+  stroke: #ece8df;
+}
+
+.crane-fallback-svg .svg-plum-branch {
+  fill: none;
+  stroke: #181614;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .svg-plum-twig {
+  fill: none;
+  stroke: #2a2825;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.crane-fallback-svg .svg-plum-petal {
+  fill: #faf7f0;
+  stroke: #181614;
+  stroke-width: 1.05;
+}
+
+.crane-fallback-svg .svg-plum-stamen {
+  fill: #b63d2b;
+}
+
+.crane-fallback-svg .svg-plum-bud {
+  fill: #2a2825;
+}
+
+.crane-fallback-svg .svg-moon-dark-disc {
+  fill: #c4beb2;
+  stroke: #181614;
+  stroke-width: 1.1;
+}
+
+.crane-fallback-svg .svg-moon-lit-crescent {
+  fill: #faf7f0;
+  stroke: #181614;
+  stroke-width: 1;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-plum-branch,
+:root[data-theme='dark'] .crane-fallback-svg .svg-plum-twig {
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-plum-petal {
+  fill: #242320;
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-plum-bud {
+  fill: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-moon-dark-disc {
+  fill: #2c2a26;
+  stroke: #ece8df;
+}
+
+:root[data-theme='dark'] .crane-fallback-svg .svg-moon-lit-crescent {
+  fill: #ece8df;
+  stroke: #f5f2eb;
+}
+
+.crane-steps-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.crane-steps-count strong {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.crane-steps-count strong span {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.crane-steps-count small {
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.crane-preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 7px;
+}
+
+/* Understated seal button revealed only at summit */
+.crane-seal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 11px;
+  border: 1.2px solid color-mix(in srgb, var(--accent, #b63d2b) 78%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent, #b63d2b) 5%, transparent);
+  color: var(--accent, #b63d2b);
+  font-family: 'LXGW WenKai', 'STKaiti', serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.crane-seal-btn:hover {
+  background: color-mix(in srgb, var(--accent, #b63d2b) 12%, transparent);
+  border-color: var(--accent, #b63d2b);
+  transform: translateY(-1px);
+}
+
+.crane-seal-btn:focus-visible {
+  outline: 1.5px solid var(--accent, #b63d2b);
+  outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+  .crane-steps-widget {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .crane-steps-stage {
+    height: 235px;
+  }
+}
+
+/* Embedded integration inside YanSi overview card */
+.app-shell .overview-main .crane-steps-widget {
+  width: auto;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.app-shell .overview-main .crane-steps-stage {
+  height: 215px;
+}
+@media (max-width: 540px) {
+  .app-shell .overview-main .crane-steps-widget {
+    flex: 1 1 180px;
+  }
+  .app-shell .overview-main .crane-steps-stage {
+    height: 185px;
+  }
+}
+
+/* Ink scene picker inside Settings */
+.progress-scene-section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-card);
+}
+.theme-skin-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 11px;
+}
+.theme-skin-section-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.theme-skin-section-head strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.theme-skin-section-head small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.progress-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.progress-scene-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
+}
+.progress-scene-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent-line);
+}
+.progress-scene-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  padding: 0;
+  border-radius: 11px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  overflow: hidden;
+}
+.progress-scene-preview img, .crane-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.crane-still {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 18px;
+  mask-image: radial-gradient(ellipse 68% 69%, black 54%, transparent 100%);
+}
+.crane-steps-stage.crane-ready:not(.is-context-lost) .crane-still {
+  animation: none !important;
+  opacity: 0 !important;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progress-scene-preview img { transition: transform .65s cubic-bezier(.2,.75,.25,1); }
+  .progress-scene-card:is(:hover,.selected) .progress-scene-preview img { transform: scale(1.065); }
+  .crane-loading .crane-still { animation: ink-arrival .36s ease-out; }
+  .crane-ready .crane-canvas-wrap { animation: ink-arrival .36s ease-out both; }
+}
+@keyframes ink-arrival { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
+.progress-scene-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.progress-scene-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.progress-scene-title-row strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.progress-scene-title-row em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.ink-seal-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent, #b63d2b) 75%, transparent);
+  color: var(--accent, #b63d2b);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+}
+.progress-scene-card-meta small {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 620px) {
+  .progress-scene-grid {
+    grid-template-columns: 1fr;
+  }
+  .progress-scene-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .progress-scene-preview {
+    width: 100%;
+    height: 84px;
+    flex: none;
+  }
+  .progress-scene-title-row strong {
+    white-space: nowrap;
+  }
+}

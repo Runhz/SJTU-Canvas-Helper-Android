@@ -1,11 +1,11 @@
 import 'fake-indexeddb/auto';
 import {afterEach,describe,it,expect,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 vi.mock('./runtime',async original=>({...await original<typeof import('./runtime')>(),NATIVE:true,ai:vi.fn(),cancelAi:vi.fn().mockResolvedValue(undefined),native:vi.fn().mockResolvedValue({})}));
 import * as runtime from './runtime';
 import {ConversationNote,StudyNotes} from './StudyNotes';
 import {newConversation} from './chatHistory';
-import {listNotes} from './studyLibrary';
+import {listNotes,saveNote} from './studyLibrary';
 import {LectureNotebook} from './LectureNotebook';
 const recording={id:'note801',source:'canvas' as const,courseId:'7',title:'电感电流',materialsId:901,raw:{}};
 afterEach(()=>{cleanup();vi.clearAllMocks()});
@@ -22,5 +22,13 @@ describe('conversation to existing notes',()=>{
   it('cancels a note request when closed and never saves an unfinished note automatically',async()=>{
     vi.mocked(runtime.ai).mockReturnValue(new Promise(()=>{}));const row=newConversation('note-08-b','文件问题',{mode:'file',args:{file:{id:42},fileName:'课件.pptx',courseId:'7'}});row.messages=[{role:'assistant',content:'解释'}];
     const view=render(<ConversationNote row={row} onClose={()=>{}}/>);await waitFor(()=>expect(runtime.ai).toHaveBeenCalled());view.unmount();expect(runtime.cancelAi).toHaveBeenCalled();expect(await listNotes(row.scope)).toEqual([]);
+  });
+  it('opens the exact note selected from global search',async()=>{
+    const note={id:'search-note',scope:'note-focus',courseId:'7',title:'搜索结果笔记',body:'被搜索到的正文',updatedAt:Date.now()};
+    await saveNote(note);
+    render(<StudyNotes scope="note-focus" focusNoteId="search-note"/>);
+    const dialog=await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('笔记 · 只读预览')).toBeTruthy();
+    expect(within(dialog).getByText('被搜索到的正文')).toBeTruthy();
   });
 });

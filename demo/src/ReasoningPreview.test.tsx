@@ -8,4 +8,9 @@ it('starts collapsed, previews incoming provider text and expands without modify
  fireEvent.click(details.querySelector('summary')!);details.open=true;expect(details.querySelector('.reasoning-content')?.textContent).toBe('先核对资料页码。\n再比较条件。');
  ui.rerender(<ReasoningPreview text="模型的最终思考摘要"/>);expect(screen.getByText('思考过程')).toBeTruthy();
 });
-it('never invents thinking when the provider returns none',()=>{const ui=render(<ReasoningPreview text="" active/>);expect(ui.container.childElementCount).toBe(0)});
+it('shows an active orbit indicator before provider text arrives, but nothing when idle and empty',()=>{
+  const ui=render(<ReasoningPreview text="" active/>);
+  expect(ui.container.querySelectorAll('.reasoning-live i')).toHaveLength(3);
+  ui.rerender(<ReasoningPreview text="" active={false}/>);
+  expect(ui.container.childElementCount).toBe(0);
+});

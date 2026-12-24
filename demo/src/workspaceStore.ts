@@ -7,6 +7,49 @@ const RECORDS='records';
 let database:Promise<IDBDatabase>|undefined;
 let writes:Promise<void>=Promise.resolve();
 
+export interface WorkspaceChange{scope:string;kind:string;id:string;source?:'local'|'remote'}
+type ChangeListener=(change:WorkspaceChange)=>void;
+const changeListeners=new Set<ChangeListener>();
+const changeChannelName='canvas-workspace-changes-v1';
+const changePingPrefix='canvas-workspace-change-v1:';
+const tabId=`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+let changeSequence=0;
+let changeChannel:BroadcastChannel|undefined;
+function dispatchChange(change:WorkspaceChange){
+  for(const listener of [...changeListeners]){try{listener(change)}catch{/* A closed view must not block persistence. */}}
+  if(typeof window!=='undefined')try{window.dispatchEvent(new CustomEvent('workspace-record-changed',{detail:change}));}catch{/* CustomEvent can be unavailable in older runtimes. */}
+}
+function publishChange(change:WorkspaceChange){
+  dispatchChange({...change,source:'local'});
+  if(changeChannel){try{changeChannel.postMessage(change)}catch{/* Fall back to the storage ping below. */}}
+  const key=`${changePingPrefix}${tabId}:${++changeSequence}`;
+  localWrite(key,JSON.stringify(change));
+  if(typeof setTimeout==='function')setTimeout(()=>localRemove(key),5000);
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('storage',event=>{
+    if(!event.key?.startsWith(changePingPrefix)||!event.newValue)return;
+    const change=parse<WorkspaceChange>(event.newValue);
+    if(change&&typeof change.scope==='string'&&typeof change.kind==='string'&&typeof change.id==='string')dispatchChange({...change,source:'remote'});
+  });
+}
+if(typeof window!=='undefined'&&typeof BroadcastChannel!=='undefined')try{
+  changeChannel=new BroadcastChannel(changeChannelName);
+  changeChannel.onmessage=event=>{
+    const change=event.data as Partial<WorkspaceChange>|null;
+    if(change&&typeof change.scope==='string'&&typeof change.kind==='string'&&typeof change.id==='string')dispatchChange({scope:change.scope,kind:change.kind,id:change.id,source:'remote'});
+  };
+}catch{changeChannel=undefined;}
+export function subscribeWorkspaceChanges(listener:ChangeListener,filter?:{scope?:string;kind?:string}){
+  const wrapped=(change:WorkspaceChange)=>{
+    if(filter?.scope!==undefined&&change.scope!==filter.scope)return;
+    if(filter?.kind!==undefined&&change.kind!==filter.kind)return;
+    listener(change);
+  };
+  changeListeners.add(wrapped);
+  return()=>{changeListeners.delete(wrapped);};
+}
+
 function fallbackKey(scope:string){return `canvas-workspace-v1:${scope}`}
 function recordFallbackKey(scope:string,kind:string,id:string){return `canvas-workspace-record-v1:${recordKey(scope,kind,id)}`}
 function hasIndexedDb(){return typeof indexedDB!=='undefined'}
@@ -25,6 +68,7 @@ function open(){
   return database;
 }
 function parse<T>(value:string|null):T|undefined{if(!value)return undefined;try{return JSON.parse(value) as T}catch{return undefined}}
+function equalValue(left:unknown,right:unknown){return JSON.stringify(left)===JSON.stringify(right)}
 
 export async function readWorkspaceSnapshot<T>(scope:string,legacyKey?:string):Promise<T|undefined>{
   // A screen may reopen before its last queued write has reached IndexedDB.
@@ -82,10 +126,63 @@ const recordTimes=new Map<string,number>();
 export function writeWorkspaceRecord<T>(scope:string,kind:string,id:string,value:T):Promise<void>{
   const key=recordKey(scope,kind,id),updatedAt=Math.max(Date.now(),(recordTimes.get(key)||0)+1);recordTimes.set(key,updatedAt);
   const row:WorkspaceRecord<T>={key,scope,kind,id,updatedAt,value};
-  writes=writes.catch(()=>{}).then(async()=>{
+  const task=writes.catch(()=>{}).then(async()=>{
     if(hasIndexedDb())try{const db=await open();await new Promise<void>((resolve,reject)=>{const tx=db.transaction(RECORDS,'readwrite');tx.objectStore(RECORDS).put(row);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});localRemove(recordFallbackKey(scope,kind,id));return}catch{/* Use the local fallback. */}
     localWrite(recordFallbackKey(scope,kind,id),JSON.stringify(row));
-  });return writes;
+  }).then(()=>publishChange({scope,kind,id}));
+  writes=task;return task;
+}
+
+export function updateWorkspaceRecord<T>(scope:string,kind:string,id:string,update:(current:T|undefined)=>T|undefined):Promise<T|undefined>{
+  const key=recordKey(scope,kind,id),fallbackKey=recordFallbackKey(scope,kind,id);
+  let result:T|undefined,changed=false;
+  const task=writes.catch(()=>{}).then(async()=>{
+    let updaterError:unknown,updaterFailed=false;
+    const apply=(current:T|undefined)=>{try{const next=update(current);result=next;return {next,ok:true as const};}catch(error){updaterError=error;updaterFailed=true;return {next:undefined,ok:false as const};}};
+    if(hasIndexedDb()){
+      const fallback=parse<WorkspaceRecord<T>>(localRead(fallbackKey));
+      try{
+        const db=await open();
+        await new Promise<void>((resolve,reject)=>{
+          const tx=db.transaction(RECORDS,'readwrite'),store=tx.objectStore(RECORDS),request=store.get(key);
+          let abortWith:unknown;
+          request.onsuccess=()=>{
+            const stored=request.result as WorkspaceRecord<T>|undefined;
+            const validFallback=fallback?.scope===scope&&fallback.kind===kind&&fallback.id===id&&Number.isFinite(fallback.updatedAt)?fallback:undefined;
+            const currentRow=validFallback&&(!stored||validFallback.updatedAt>stored.updatedAt)?validFallback:stored;
+            const applied=apply(currentRow?.value);
+            if(!applied.ok){abortWith=updaterError;tx.abort();return;}
+            if(applied.next===undefined){if(stored||validFallback){store.delete(key);changed=true;}}
+            else if(!currentRow||!equalValue(currentRow.value,applied.next)){
+              const updatedAt=Math.max(Date.now(),(currentRow?.updatedAt||0)+1,(recordTimes.get(key)||0)+1);
+              recordTimes.set(key,updatedAt);
+              store.put({key,scope,kind,id,updatedAt,value:applied.next});changed=true;
+            }
+          };
+          tx.oncomplete=()=>resolve();
+          tx.onerror=()=>reject(abortWith||tx.error);
+          tx.onabort=()=>reject(abortWith||tx.error||Error('工作区记录更新未完成'));
+        });
+        localRemove(fallbackKey);
+        return;
+      }catch(error){
+        if(updaterFailed)throw updaterError;
+        /* IndexedDB is unavailable; keep the serialized local fallback below. */
+      }
+    }
+    const fallback=parse<WorkspaceRecord<T>>(localRead(fallbackKey));
+    const validFallback=fallback?.scope===scope&&fallback.kind===kind&&fallback.id===id&&Number.isFinite(fallback.updatedAt)?fallback:undefined;
+    const applied=apply(validFallback?.value);
+    if(!applied.ok)throw updaterError;
+    if(applied.next===undefined){if(validFallback){localRemove(fallbackKey);changed=true;}}
+    else if(!validFallback||!equalValue(validFallback.value,applied.next)){
+      const updatedAt=Math.max(Date.now(),(validFallback?.updatedAt||0)+1,(recordTimes.get(key)||0)+1);
+      recordTimes.set(key,updatedAt);
+      localWrite(fallbackKey,JSON.stringify({key,scope,kind,id,updatedAt,value:applied.next}));changed=true;
+    }
+  });
+  writes=task.then(()=>{if(changed)publishChange({scope,kind,id});});
+  return writes.then(()=>result);
 }
 
 export async function listWorkspaceRecords<T>(scope:string,kind:string):Promise<WorkspaceRecordValue<T>[]> {
@@ -98,14 +195,15 @@ export async function listWorkspaceRecords<T>(scope:string,kind:string):Promise<
 }
 
 export function deleteWorkspaceRecord(scope:string,kind:string,id:string):Promise<void>{
-  writes=writes.catch(()=>{}).then(async()=>{
+  const task=writes.catch(()=>{}).then(async()=>{
     if(hasIndexedDb())try{const db=await open();await new Promise<void>((resolve,reject)=>{const tx=db.transaction(RECORDS,'readwrite');tx.objectStore(RECORDS).delete(recordKey(scope,kind,id));tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}catch{/* Continue with local cleanup. */}
     localRemove(recordFallbackKey(scope,kind,id));
-  });return writes;
+  }).then(()=>publishChange({scope,kind,id}));
+  writes=task;return task;
 }
 
 export function deleteWorkspaceRecords(scope:string,kind:string):Promise<void>{
-  writes=writes.catch(()=>{}).then(async()=>{
+  const task=writes.catch(()=>{}).then(async()=>{
     if(hasIndexedDb())try{
       const db=await open();
       await new Promise<void>((resolve,reject)=>{
@@ -120,7 +218,62 @@ export function deleteWorkspaceRecords(scope:string,kind:string):Promise<void>{
       const key=localStorage.key(index);if(!key?.startsWith(prefix))continue;
       const row=parse<WorkspaceRecord>(localRead(key));if(row?.scope===scope&&row.kind===kind)localRemove(key);
     }
-  });return writes;
+  }).then(()=>publishChange({scope,kind,id:'*'}));
+  writes=task;return task;
+}
+
+export interface StrictWorkspaceRow extends WorkspaceRecordValue {kind:string}
+export interface StrictWorkspacePatch {kind:string;id:string;value?:unknown}
+
+// Sync must not interpret a failed read as a deletion or publish before transaction completion.
+function strictRows(db:IDBDatabase,mode:IDBTransactionMode,scope:string,kinds:readonly string[],edit?:(rows:StrictWorkspaceRow[],store:IDBObjectStore)=>void):Promise<StrictWorkspaceRow[]>{
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(RECORDS,mode),store=tx.objectStore(RECORDS),index=store.index('scopeKind');
+    const rows:StrictWorkspaceRow[]=[];
+    let error:unknown,remaining=kinds.length;
+    tx.oncomplete=()=>resolve(rows);
+    tx.onabort=()=>reject(error||tx.error||Error('本地同步事务未完成'));
+    for(const kind of kinds){
+      const request=index.getAll(IDBKeyRange.only([scope,kind]));
+      request.onsuccess=()=>{
+        for(const row of request.result as WorkspaceRecord[])rows.push({kind,id:row.id,value:row.value,updatedAt:row.updatedAt});
+        if(--remaining===0&&edit)try{edit(rows,store)}catch(e){error=e;tx.abort();}
+      };
+    }
+  });
+}
+function rejectStrictFallback(scope:string,kinds:readonly string[]){
+  const prefix='canvas-workspace-record-v1:';
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key?.startsWith(prefix))continue;
+    const parts=parse<unknown[]>(key.slice(prefix.length));
+    if(Array.isArray(parts)&&parts[0]===scope&&kinds.includes(String(parts[1])))throw Error('部分学习记录使用临时本地存储；云同步未继续，请先重新保存这些记录');
+  }
+}
+export async function readStrictWorkspaceRows(scope:string,kinds:readonly string[]):Promise<StrictWorkspaceRow[]>{
+  await writes.catch(()=>{});
+  rejectStrictFallback(scope,kinds);
+  return strictRows(await open(),'readonly',scope,kinds);
+}
+export function commitStrictWorkspaceRows(scope:string,kinds:readonly string[],expected:StrictWorkspaceRow[],patches:StrictWorkspacePatch[]):Promise<void>{
+  const task=writes.catch(()=>{}).then(async()=>{
+    rejectStrictFallback(scope,kinds);
+    await strictRows(await open(),'readwrite',scope,kinds,(actual,store)=>{
+      const key=(row:Pick<StrictWorkspaceRow,'id'|'kind'>)=>recordKey(scope,row.kind,row.id);
+      const before=new Map(expected.map(row=>[key(row),row]));
+      if(actual.length!==expected.length||actual.some(row=>{const old=before.get(key(row));return old?.updatedAt!==row.updatedAt||JSON.stringify(old.value)!==JSON.stringify(row.value)}))throw Error('本地学习记录有新改动，请重新同步');
+      for(const patch of patches){
+        const at=key(patch);
+        if(patch.value===undefined){store.delete(at);continue;}
+        const updatedAt=Math.max(Date.now(),(before.get(at)?.updatedAt||0)+1,(recordTimes.get(at)||0)+1);
+        recordTimes.set(at,updatedAt);
+        store.put({key:at,scope,kind:patch.kind,id:patch.id,updatedAt,value:patch.value});
+      }
+    });
+  }).then(()=>{for(const patch of patches)publishChange({scope,kind:patch.kind,id:patch.id});});
+  writes=task;
+  return task;
 }
 
 export function deleteWorkspaceRecordsForScopePrefixes(prefixes:string[],kind:string):Promise<void>{

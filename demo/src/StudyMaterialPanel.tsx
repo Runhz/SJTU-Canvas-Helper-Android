@@ -1,3 +1,5 @@
+import {cloudApi} from './cloud/cloudApi';
+import {getCloudState} from './cloud/cloudStore';
 import {termId,coursesForTerm} from './study';
 import {TermFilter} from './StudyControls';
 import {useEffect,useRef,useState} from 'react';
@@ -16,6 +18,22 @@ import {readQuestionMaterials} from './studyFileReader';
 function identity(source:StudySource){return source.kind==='file'?`file:${source.resourceId}`:source.key;}
 export function StudyMaterialPanel({scope,courses,loadFiles,accountId,title,payload,onDone,onClose}:{scope:string;courses:Course[];loadFiles:(course:Course,force?:boolean)=>Promise<unknown>;accountId?:string;title:string;payload:AiPayload;onDone:(result:{ids:string[];payload?:AiPayload})=>Promise<void>|void;onClose:()=>void}){
   const seeds=useRef(seedSources(title,payload));
+  const [uploads,setUploads]=useState<StudySource[]>([]);
+  async function attachLocal(file:File){
+    if(busy)return;
+    const cloud=getCloudState();
+    if(cloud.experienceMode==='real'&&!cloud.authStatus?.account?.is_persistent){setError('请先连接个人账号再上传');return;}
+    if(!file.size||file.size>20*1024*1024){setError('请选择非空文件，每份不超过 20 MB');return;}
+    setBusy(true);setError('');setProgress('正在上传并检查文件…');
+    try{
+      const cid=course?.id||'personal';
+      const result=await cloudApi.uploadCourseFile(cid,file,course?.name||'个人资料',false);
+      const id=String(result.file.docId||result.file.id);
+      const source=fileSource({id,docId:id,name:file.name,size:String(file.size),kind:result.file.kind||'DOC',updated:'刚刚上传'},cid);
+      setUploads(prev=>[source,...prev]);toggle(source);setQuery('');setTab('course');
+    }catch(e){setError(e instanceof Error?e.message:'上传失败，请重试');}
+    finally{setProgress('');setBusy(false);}
+  }
   const [selected,setSelected]=useState<StudySource[]>(()=>seeds.current),[courseId,setCourseId]=useState(String(payload.args.courseId||courses[0]?.id||''));
   const [term,setTerm]=useState(()=>{const origin=courses.find(c=>c.id===String(payload.args.courseId||''));return origin?termId(origin):coursesForTerm(courses,'current',Date.now()).length?'current':'all'});
   const termCourses=coursesForTerm(courses,term,Date.now());
@@ -24,13 +42,13 @@ export function StudyMaterialPanel({scope,courses,loadFiles,accountId,title,payl
   const [crop,setCrop]=useState<StudySource|null>(null),[range,setRange]=useState<StudySource|null>(null),[rangeError,setRangeError]=useState(''),[start,setStart]=useState('00:00:00'),[end,setEnd]=useState('00:00:00'),[format,setFormat]=useState<'txt'|'srt'>('txt');
   const abort=useRef<AbortController>(),latest=useRef({courses,loadFiles});latest.current={courses,loadFiles};
   const recentKey=`canvas-study-recent:${scope}`;
-  const [recent,setRecent]=useState<StudySource[]>(()=>{try{return JSON.parse(localStorage.getItem(recentKey)||'[]').filter((s:StudySource)=>s.kind==='file'&&s.file?.raw?.id);}catch{return[];}});
+  const [recent,setRecent]=useState<StudySource[]>(()=>{try{return JSON.parse(localStorage.getItem(recentKey)||'[]').filter((s:StudySource)=>s.kind==='file'&&(runtime.NATIVE?s.file?.raw?.id:s.resourceId));}catch{return[];}});
   const [loading,setLoading]=useState(false);
   useEffect(()=>{let active=true;if(runtime.NATIVE)void runtime.native<{items:PreparedAttachment[]}>('studyPrepared',{scope}).then(value=>{if(!active)return;setPrepared(value.items);if(!seeds.current.length){try{const ids=JSON.parse(localStorage.getItem(`canvas-study-basket:${scope}`)||'[]');const items=value.items.filter(item=>ids.includes(item.id)).map(preparedSource);setSelected(items);}catch{}}}).catch(()=>{if(active)setError('无法读取已准备资料，请重试');});return()=>{active=false;abort.current?.abort();};},[scope]);
   useEffect(()=>{if(tab!=='course'||!courseId||!termCourses.some(c=>c.id===courseId))return;let active=true;const course=latest.current.courses.find(c=>c.id===courseId);if(course){setLoading(true);void latest.current.loadFiles(course).catch(e=>{if(active)setError(String(e));}).finally(()=>{if(active)setLoading(false);});}return()=>{active=false;};},[courseId,tab,term]);
   useEffect(()=>{if(!termCourses.some(c=>c.id===courseId))setCourseId(termCourses[0]?.id||'')},[term,courses,courseId]);
   const course=termCourses.find(c=>c.id===courseId);
-  const rows=tab==='ready'?prepared.map(preparedSource):tab==='recent'?[...recent,...prepared.map(preparedSource)]:[...seeds.current,...(course?.files||[]).map(file=>fileSource(file,courseId))];
+  const rows=tab==='ready'?prepared.map(preparedSource):tab==='recent'?[...recent,...prepared.map(preparedSource)]:[...uploads,...seeds.current,...(course?.files||[]).map(file=>fileSource(file,courseId))];
   const uniqueMap=new Map<string,StudySource>();for(const row of rows)if(!uniqueMap.has(identity(row)))uniqueMap.set(identity(row),row);
   const unique=Array.from(uniqueMap.values());
   const visible=unique.filter(row=>row.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
@@ -54,6 +72,11 @@ export function StudyMaterialPanel({scope,courses,loadFiles,accountId,title,payl
     <div className="study-panel">
     <div className="study-panel-grid"><div className="study-library">
       {tab==='course'&&<><TermFilter courses={courses} value={term} onChange={setTerm}/><div className="study-course-select"><ChoicePicker label="资料课程" value={courseId} onChange={setCourseId} options={termCourses.map(c=>({value:c.id,label:c.name}))}/><button className="icon-button" disabled={loading||!course} aria-label="刷新课程资料" onClick={()=>{if(course){setLoading(true);void loadFiles(course,true).catch(e=>setError(String(e))).finally(()=>setLoading(false));}}}><RefreshCw size={17} className={loading?'spin':''}/></button></div></>}
+      {!runtime.NATIVE && <label className="text-button yansi-course-upload-btn">
+        <input hidden type="file" disabled={busy} accept=".pdf,application/pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.txt,.md,.csv,.tsv,.odt,.odp,.rtf,.ipynb,.zip,.json,.srt,.vtt,.tex,.py,.m,.cpp,.c,.js,.log"
+          onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void attachLocal(f);}}/>
+        上传本地 PDF 或其他文档 · 每份最多 20 MB
+      </label>}
       <label className="search-field"><Search size={16}/><input aria-label="搜索提问资料" placeholder="搜索文件或字幕" value={query} onChange={e=>{setQuery(e.target.value);setLimit(80);}}/></label>
       <div className="study-file-list" aria-label="可选资料">{visible.slice(0,limit).map(source=>{
         const checked=selected.some(s=>identity(s)===identity(source));

@@ -12,6 +12,7 @@ mod common;
 pub mod constants;
 mod debug;
 mod file_parser;
+pub(crate) mod net_dns;
 pub mod jbox;
 mod llm;
 pub mod video;
