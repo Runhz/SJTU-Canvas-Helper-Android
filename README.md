@@ -8,29 +8,29 @@
 
 **砚思 YanSi**（原名 **Canvas 随行**）将作业截止日期、课程资料、PPT/PDF 课件伴学精讲、课堂录播与 AI 智能体问答放在同一个学习空间。项目基于 [SJTU-Canvas-Helper](https://github.com/Okabe-Rintarou-0/SJTU-Canvas-Helper) 3.0.13 移植，采用 Tauri 2、React、Rust 与 Kotlin 构建。非学校官方客户端，仅支持交大本部 `oc.sjtu.edu.cn`。
 
-本仓库由 [Runhz](https://github.com/Runhz) 独立维护，是面向 **Android 手机与平板** 的移植 fork，与上游作者无隶属关系。Windows／桌面版请前往[原项目](https://github.com/Okabe-Rintarou-0/SJTU-Canvas-Helper)；安卓端问题与建议请在[本仓库 Issue](https://github.com/Runhz/SJTU-Canvas-Helper-Android/issues)反馈。`android` 分支独立演进，完整保留上游版权、MIT 许可与历史记录。
+本仓库由 [Runhz](https://github.com/Runhz) 独立维护，是面向 **Android 手机与平板** 的移植 fork，与上游作者无隶属关系。Windows／桌面版请前往[原项目](https://github.com/Okabe-Rintarou-0/SJTU-Canvas-Helper)；安卓端问题与建议请在[本仓库 Issue](https://github.com/Runhz/yansi/issues)反馈。`android` 分支独立演进，完整保留上游版权、MIT 许可与历史记录。
 
 ## 下载与升级
 
-- **最新版本**：[**1.0.10（GitHub Latest）**](https://github.com/Runhz/SJTU-Canvas-Helper-Android/releases/tag/android-v1.0.10)
+- **最新版本**：[**1.0.10（GitHub Latest）**](https://github.com/Runhz/yansi/releases/tag/android-v1.0.10)
 - **安装包**：`YanSi-Mobile-1.0.10.apk`（含 `arm64-v8a` 与 `x86_64`，附 `SHA256SUMS.txt`）
 - **系统要求**：Android 10（API 29）及以上
 - **升级与并存说明**：
   - **1.0.x 用户可直接覆盖安装**：包名 `com.canvas.sjtu.mobile.independent`，与 1.0.8 / 1.0.9 使用同一发布签名证书（SHA-256 `0a732270d3afd9d2477d56f4a55271414188b3cdccb4a97bbcd1ed5d98066101`），覆盖升级后本机账号、下载资料、对话记录、笔记与课件精讲缓存完整保留。
   - **与旧版 0.8.x 独立并存**：旧版「Canvas 随行」包名为 `com.canvas.sjtu.mobile`，两者互不覆盖。
-  - 历史版本（包括 [0.8.13](https://github.com/Runhz/SJTU-Canvas-Helper-Android/releases/tag/android-v0.8.13) 与 [0.5.4](https://github.com/Runhz/SJTU-Canvas-Helper-Android/releases/tag/android-v0.5.4)）仍可在 [Releases](https://github.com/Runhz/SJTU-Canvas-Helper-Android/releases) 查看。
+  - 历史版本（包括 [0.8.13](https://github.com/Runhz/yansi/releases/tag/android-v0.8.13) 与 [0.5.4](https://github.com/Runhz/yansi/releases/tag/android-v0.5.4)）仍可在 [Releases](https://github.com/Runhz/yansi/releases) 查看。
 
 ## 界面预览
 
-以下为较早版本（0.8.13）浏览器演示截图（示例数据，不代表真实 Canvas 内容）；**1.0.10** 在此基础上升级了暖纸墨色视觉体系、3D 水墨鹤步进度场景与全新 **PPT/PDF 课件伴学精讲工作台**。
+以下为 **1.0.10** 演示数据实景截图（非真实 Canvas 内容），展示手机总览、平板总览、全新「砚思精讲」课件伴学工作台与砚思 AI 助手。
 
 | 手机 · 学习总览 | 平板 · 学习总览 |
 | --- | --- |
-| ![手机学习总览](docs/screenshots/phone-dashboard-0.8.13.png) | ![平板学习总览](docs/screenshots/tablet-dashboard-0.8.13.png) |
+| ![手机学习总览](docs/screenshots/phone-dashboard-1.0.10.png) | ![平板学习总览](docs/screenshots/tablet-dashboard-1.0.10.png) |
 
-| 平板 · 课堂录播 | 平板 · 文件与 AI |
+| 平板 · 砚思伴学精讲 | 平板 · 砚思 AI 助手 |
 | --- | --- |
-| ![平板课堂录播](docs/screenshots/tablet-classroom-0.8.13.png) | ![平板文件与 AI 两栏](docs/screenshots/tablet-files-ai-0.8.13.png) |
+| ![平板砚思伴学精讲](docs/screenshots/tablet-deck-study-1.0.10.png) | ![平板砚思 AI 助手](docs/screenshots/tablet-yansi-chat-1.0.10.png) |
 
 ## 核心功能
 
